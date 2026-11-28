@@ -5,17 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>리링크 세팅 시뮬레이터</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#0A1324">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="리링크 세팅">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@300;400;500;600&family=Cinzel:wght@500;600&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
 <style>
 /* 피그마 「리링크 세팅 시뮬레이터 대시보드」 디자인 기준
    토큰: bg #F5F6F8 · panel #FFF · ink #111318 · sub #6B7280 · line #E6E8EC · mid #C9CDD3 · warn #B4472C
    레이아웃: 248px 사이드바 + 메인(패널 그리드), 반경 12, 패널 패딩 20/22 */
-:root{color-scheme:light;--bg:#F5F6F8;--panel:#fff;--ink:#111318;--sub:#6B7280;--line:#E6E8EC;--mid:#C9CDD3;--warn:#B4472C}
+:root{color-scheme:dark;--bg:#0A1324;--panel:rgba(16,28,52,.82);--ink:#F2E8D0;--sub:#8F9DB8;--line:rgba(196,206,230,.12);--mid:#34507F;--warn:#F08B6B;--gold:#D9B36C;--gold2:#F3D99B;--deep:#070E1B;--field:#0E1A31}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "IBM Plex Sans KR","Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 button,input,select{font:inherit;color:inherit}
@@ -104,6 +104,62 @@ dialog::backdrop{background:rgba(17,19,24,.35)}
 @media(max-width:900px){.app{grid-template-columns:1fr}.side{display:none}.mchar{display:block;width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 10px;background:var(--panel);font-weight:500;font-size:16px}
 main{padding:16px}.r3{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.top .seg{width:100%;justify-content:space-between}.top .seg button{flex:1}}
 @media(max-width:640px){.slots thead{display:none}.slots tr{display:grid;grid-template-columns:28px 1fr 56px;gap:4px 8px;padding:8px 0;border-bottom:1px solid var(--line)}.slots td{border:0;padding:0}.slots td.n{grid-row:span 3}.slots td.cat{grid-column:2}.kpi .v{font-size:26px}}
+/* ── 게임 테마: 하늘섬의 밤하늘 + 금장 ───────────────────────── */
+body{background:radial-gradient(1200px 600px at 70% -10%,rgba(74,118,196,.35),transparent 60%),radial-gradient(900px 500px at 0% 100%,rgba(217,179,108,.08),transparent 60%),linear-gradient(180deg,#0B1830 0%,#0A1324 45%,#070E1B 100%);background-attachment:fixed}
+body::before{content:"";position:fixed;inset:-20% -10%;pointer-events:none;z-index:0;opacity:.5;
+ background:radial-gradient(1.2px 1.2px at 12% 18%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 38% 8%,#fff6 50%,transparent 51%),radial-gradient(1.4px 1.4px at 66% 22%,#fff7 50%,transparent 51%),radial-gradient(1px 1px at 84% 12%,#fff5 50%,transparent 51%),radial-gradient(1.2px 1.2px at 92% 40%,#fff5 50%,transparent 51%),radial-gradient(1px 1px at 22% 46%,#fff4 50%,transparent 51%),radial-gradient(1px 1px at 55% 60%,#fff3 50%,transparent 51%);
+ animation:twinkle 9s ease-in-out infinite alternate}
+body::after{content:"";position:fixed;left:-30%;right:-30%;bottom:-12%;height:45%;pointer-events:none;z-index:0;
+ background:radial-gradient(40% 60% at 20% 80%,rgba(140,170,220,.10),transparent 70%),radial-gradient(35% 55% at 60% 90%,rgba(140,170,220,.08),transparent 70%),radial-gradient(30% 50% at 90% 85%,rgba(140,170,220,.07),transparent 70%);
+ animation:drift 60s linear infinite alternate}
+@keyframes twinkle{from{opacity:.35}to{opacity:.65}}
+@keyframes drift{from{transform:translateX(-6%)}to{transform:translateX(6%)}}
+.app{position:relative;z-index:1}
+.side{background:linear-gradient(180deg,rgba(7,14,27,.92),rgba(10,19,36,.92));border-right:1px solid rgba(217,179,108,.22);backdrop-filter:blur(12px)}
+.brand b{font-family:"Noto Serif KR",serif;font-weight:700;font-size:16px;color:var(--gold2);letter-spacing:.01em}
+.brand span{color:var(--sub)}
+.brand::after{content:"";display:block;height:1px;margin-top:12px;background:linear-gradient(90deg,var(--gold),transparent)}
+.search{background:var(--field);border:1px solid var(--line);color:var(--ink)}
+.search::placeholder{color:var(--sub)}
+.clist button{color:#C9D2E4;position:relative}
+.clist button:hover{background:rgba(217,179,108,.08);color:var(--ink)}
+.clist button[aria-current=true]{background:linear-gradient(90deg,rgba(217,179,108,.22),rgba(217,179,108,.04));color:var(--gold2);font-weight:600}
+.clist button[aria-current=true]::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:2px;background:var(--gold);border-radius:2px;box-shadow:0 0 8px var(--gold)}
+.side .foot{border-top-color:rgba(217,179,108,.2)}
+.side .foot button:hover{background:rgba(217,179,108,.08);color:var(--gold2)}
+.top h1{font-family:"Noto Serif KR",serif;font-weight:700;color:var(--gold2);text-shadow:0 0 24px rgba(217,179,108,.25)}
+.seg{background:rgba(7,14,27,.6);border-color:rgba(217,179,108,.25)}
+.seg button{color:var(--sub)}
+.seg button[aria-pressed=true]{background:linear-gradient(180deg,#F3D99B,#C99A4E);color:#1A1306;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 0 12px rgba(217,179,108,.25)}
+.panel,.kpi{background:var(--panel);border:1px solid rgba(217,179,108,.18);backdrop-filter:blur(10px);position:relative;box-shadow:0 20px 40px -30px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.04)}
+.panel::before,.kpi::before{content:"";position:absolute;inset:5px;border-radius:9px;pointer-events:none;
+ background:linear-gradient(var(--gold),var(--gold)) top left/10px 1px,linear-gradient(var(--gold),var(--gold)) top left/1px 10px,linear-gradient(var(--gold),var(--gold)) top right/10px 1px,linear-gradient(var(--gold),var(--gold)) top right/1px 10px,linear-gradient(var(--gold),var(--gold)) bottom left/10px 1px,linear-gradient(var(--gold),var(--gold)) bottom left/1px 10px,linear-gradient(var(--gold),var(--gold)) bottom right/10px 1px,linear-gradient(var(--gold),var(--gold)) bottom right/1px 10px;background-repeat:no-repeat;opacity:.55}
+.ph h2{font-family:"Noto Serif KR",serif;font-weight:700;color:var(--gold2);letter-spacing:.01em}
+.kpi .v{font-family:Cinzel,"IBM Plex Sans KR",serif;font-weight:500;color:var(--ink)}
+.kpi.on{border-color:var(--gold);box-shadow:0 0 0 1px rgba(217,179,108,.35),0 0 28px -6px rgba(217,179,108,.45)}
+.kpi.on .v{color:var(--gold2);text-shadow:0 0 18px rgba(217,179,108,.35)}
+th{border-bottom-color:rgba(217,179,108,.45)}
+.slots select,.xt select,.meas input{background:var(--field);border-color:rgba(196,206,230,.16);color:var(--ink)}
+.slots select:hover,.xt select:hover{border-color:rgba(217,179,108,.5)}
+.slots input,.xt input{border-bottom-color:rgba(196,206,230,.2);color:var(--ink)}
+.slots .cat{color:var(--gold2)}.slots .cat.x{color:var(--sub)}
+option,optgroup{background:#0E1A31;color:#F2E8D0}
+.btn{background:rgba(7,14,27,.5);border-color:rgba(217,179,108,.3);color:var(--ink)}
+.btn:hover{border-color:var(--gold);color:var(--gold2)}
+.btn.k{background:linear-gradient(180deg,#F3D99B,#C99A4E);border-color:#C99A4E;color:#1A1306;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.btn.t{background:none;border-color:transparent}
+.sugg .g{font-family:Cinzel,serif;color:var(--gold2)}
+.checks h3{font-family:"Noto Serif KR",serif;color:var(--gold2)}
+.bar i{background:#34507F}.bar i.k{background:linear-gradient(90deg,#C99A4E,#F3D99B);box-shadow:0 0 10px rgba(217,179,108,.4)}
+.legend b{color:var(--gold2)}
+.field input[type=number]{color:var(--ink)}
+.field input[type=range],.tg input{accent-color:var(--gold)}
+.search:focus,select:focus,input:focus,button:focus-visible{outline-color:var(--gold)}
+dialog{background:linear-gradient(180deg,#13223F,#0B1529);color:var(--ink);border:1px solid rgba(217,179,108,.35)}
+dialog::backdrop{background:rgba(3,7,14,.6);backdrop-filter:blur(3px)}
+.dlg h2{font-family:"Noto Serif KR",serif;color:var(--gold2)}
+.dlg li b{color:var(--gold2)}
+.mchar{background:var(--field)!important;border-color:rgba(217,179,108,.3)!important;color:var(--gold2)}
 </style>
 </head>
 <body>
@@ -185,7 +241,7 @@ main{padding:16px}.r3{grid-template-columns:1fr}.kpis{grid-template-columns:repe
 <dialog id="help"><div class="dlg">
 <button class="btn t x" data-close>닫기</button>
 <h2>계산 방식</h2>
-<div class="fig"><svg id="capSvg" viewBox="0 0 800 220" role="img" aria-label="대미지 상한 선이 올라가면 잘리던 대미지가 살아나는 그림"><g class="bars" id="figBars"></g><g class="capg"><rect id="ov" x="0" y="-400" width="800" height="540" fill="#fff" opacity=".78"/><line id="cl" x1="0" x2="800" y1="140" y2="140" stroke="#111318" stroke-width="1.5"/><text id="ct" x="796" y="132" text-anchor="end" font-size="13" fill="#111318">대미지 상한</text></g><line id="bl" x1="0" x2="800" y1="219" y2="219" stroke="#111318"/></svg></div>
+<div class="fig"><svg id="capSvg" viewBox="0 0 800 220" role="img" aria-label="대미지 상한 선이 올라가면 잘리던 대미지가 살아나는 그림"><g class="bars" id="figBars"></g><g class="capg"><rect id="ov" x="0" y="-400" width="800" height="540" fill="#0E1A31" opacity=".8"/><line id="cl" x1="0" x2="800" y1="140" y2="140" stroke="#D9B36C" stroke-width="1.5"/><text id="ct" x="796" y="132" text-anchor="end" font-size="13" fill="#F3D99B">대미지 상한</text></g><line id="bl" x1="0" x2="800" y1="219" y2="219" stroke="rgba(196,206,230,.3)"/></svg></div>
 <ul>
 <li><b>기본 가정</b> · 엔드게임 공격은 대부분 상한에 닿는다고 보고, 상한 % × 상한 밖 배수(유리 속성, 추격, 대미지 UP 버프)로 지수를 계산해요.</li>
 <li><b>상시딜</b> · 조건부 효과에 유지율을 곱해요. 전용 진 버프 60%, 천성의 황 85%, 오버드라이브 50%, 브레이크 15%.</li>
@@ -453,7 +509,7 @@ $('clist').innerHTML=CH_ORDER.map(k=>'<button data-c="'+k+'">'+C[k][0]+'</button
 const hs=[110,150,175,130,190,90,165,145,180,120,160,140];
 function drawFig(){const svg=$('capSvg'),Wd=Math.max(320,svg.clientWidth||800),n=Wd<560?7:hs.length,w=Wd/n;svg.setAttribute('viewBox','0 0 '+Wd+' 220');
  $('ov').setAttribute('width',Wd);$('cl').setAttribute('x2',Wd);$('bl').setAttribute('x2',Wd);$('ct').setAttribute('x',Wd-4);
- $('figBars').innerHTML=hs.slice(0,n).map((h,i)=>'<rect x="'+(i*w+w*.24)+'" y="'+(219-h)+'" width="'+(w*.52)+'" height="'+h+'" fill="#111318" style="animation-delay:'+(i*.04)+'s"/>').join('')}
+ $('figBars').innerHTML=hs.slice(0,n).map((h,i)=>'<rect x="'+(i*w+w*.24)+'" y="'+(219-h)+'" width="'+(w*.52)+'" height="'+h+'" fill="#D9B36C" style="animation-delay:'+(i*.04)+'s"/>').join('')}
 ensure();renderEditor();render();
 }
 </script>
