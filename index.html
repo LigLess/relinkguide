@@ -208,6 +208,14 @@ textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .btn.sh{border-color:rgba(143,227,176,.35)}
 #expWhich{align-self:flex-start}
+
+.r5{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+@media(max-width:1080px){.r5{grid-template-columns:1fr}}
+.mst select,.omt select{background:rgba(6,12,25,.55);border:1px solid rgba(255,255,255,.14);color:var(--ink);border-radius:8px;padding:6px 8px;font-size:13px;width:100%;min-height:34px}
+.mst input,.omt input{background:none;border:0;border-bottom:1px solid rgba(255,255,255,.18);color:var(--ink);font-size:13px;padding:5px 2px;width:64px;text-align:right}
+.mst input.memo{width:100%;text-align:left}
+.mst td:first-child{width:36%}.omt td:first-child{width:34px;color:#A9B5CB}
+.omt .u{color:#A9B5CB;font-size:12px;margin-left:4px}
 </style>
 </head>
 <body>
@@ -271,10 +279,26 @@ textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
 <label class="tg"><input type="checkbox" id="booster"><span>진 부스터 있음<small>모든 진 스킬 레벨 +1</small></span></label>
 <label class="tg"><input type="checkbox" id="fateQ"><span>천상무뢰 퀘스트 기준<small>카오스 이상</small></span></label>
 <label class="tg"><input type="checkbox" id="lowHP"><span>HP를 낮게 유지(배수·천성의 연)<small>천성의 황은 꺼져요</small></span></label>
-<label class="tg"><input type="checkbox" id="mBasic"><span>마스터: 기초 진 1개당 상한 +20%</span></label>
-<label class="tg"><input type="checkbox" id="mAtk"><span>마스터: 공격 진 1개당 공격력 +10%</span></label>
-<label class="tg"><input type="checkbox" id="mDef"><span>마스터: 내구·지원 진 1개당 방어 +6%</span></label>
 </div>
+</section>
+</div>
+
+<div class="row r5">
+<section class="panel">
+<div class="ph"><h2>마스터 스킬</h2><span>게임의 마스터 스킬 화면에서 찍은 노드 효과를 그대로 옮겨 적어요</span></div>
+<div>
+<label class="tg"><input type="checkbox" id="mBasic"><span>기초능력 진 1개당 대미지 상한 +20% (최대 5개)</span></label>
+<label class="tg"><input type="checkbox" id="mAtk"><span>공격 진 1개당 공격력 +10% (최대 5개)</span></label>
+<label class="tg"><input type="checkbox" id="mDef"><span>내구·지원 진 1개당 방어력 +6% (최대 5개)</span></label>
+</div>
+<div style="overflow-x:auto"><table class="mst"><thead><tr><th>효과</th><th class="r">수치</th><th class="r">적용 %</th><th>메모 (노드 이름·조건)</th><th></th></tr></thead><tbody id="msT"></tbody></table></div>
+<div class="btns"><button class="btn" id="addMs">노드 추가</button><button class="btn" id="msPre">이 캐릭터 예시 불러오기</button></div>
+<p class="dsub">적용 %는 그 효과가 켜져 있는 비율이에요. 상시 효과는 100, 특정 스탠스·특정 기술에만 붙는 효과는 대략 비중을 넣으세요. 한방딜 지수에서는 모두 100%로 계산해요.</p>
+</section>
+<section class="panel">
+<div class="ph"><h2>한계돌파</h2><span>4칸 · 최대 20% (공격력 1,000 · HP 2,000)</span></div>
+<table class="omt"><thead><tr><th>칸</th><th>옵션</th><th class="r">수치</th></tr></thead><tbody id="omT"></tbody></table>
+<p class="dsub">기본 공격·어빌리티 대미지 상한은 딜 지수에, HP는 추정 HP에 들어가요. 나머지는 상한에 닿은 공격에는 영향이 거의 없어서 기록용이에요.</p>
 </section>
 </div>
 
@@ -320,6 +344,7 @@ textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
 <h2>세팅 코드 불러오기</h2>
 <textarea id="impCode" rows="4" placeholder="받은 코드를 여기에 붙여 넣으세요 (RL1. 로 시작)" aria-label="받은 세팅 코드"></textarea>
 <div id="impPrev" class="iprev"></div>
+<label class="tg"><input type="checkbox" id="impKeep" checked><span>내 마스터 스킬·한계돌파는 그대로 두고 진·무기만 가져오기<small>끄면 보낸 사람의 마스터 스킬·한계돌파까지 그대로 가져와요</small></span></label>
 <div class="btns"><button class="btn" id="impA" disabled>현재 세팅에 적용</button><button class="btn k" id="impB" disabled>해볼 세팅에 적용 (비교용)</button></div>
 <p class="dsub">해볼 세팅에 적용하면 "나란히 비교"로 내 세팅과 바로 비교할 수 있어요. 다른 캐릭터 코드면 그 캐릭터로 자동 이동해요.</p>
 </div></dialog>
@@ -397,7 +422,23 @@ const fmt=n=>Math.round(n).toLocaleString('ko-KR');
 const f1=n=>(Math.round(n*10)/10).toLocaleString('ko-KR');
 const S=(m,ml,s,sl)=>({m,ml,s,sl});
 const defO=()=>({booster:false,fateQ:false,lowHP:false,mBasic:false,mAtk:false,mDef:false,skill:Math.round(C[ch][1]*100),base:760});
-const blank=()=>({slots:Array.from({length:12},()=>S('',15,'',15)),extras:[{src:'무기',t:'',l:0}],stats:{hp:'',atk:'',crit:'',stun:''},o:defO()});
+const blank=()=>({slots:Array.from({length:12},()=>S('',15,'',15)),extras:[{src:'무기',t:'',l:0}],stats:{hp:'',atk:'',crit:'',stun:''},o:defO(),ms:[],om:[{t:'',v:20},{t:'',v:20},{t:'',v:20},{t:'',v:20}]});
+// 마스터 스킬 노드 효과 종류
+const MS=[['capA','전체 대미지 상한','%'],['capN','기본 공격(□/△) 상한','%'],['capS','어빌리티 상한','%'],['dmg','대미지 UP (상한 밖)','%'],['supp','추가 대미지','%'],['hp','최대 HP','+'],['def','방어력','%'],['atk','공격력 (상한 안쪽)','%'],['etc','기타 (게이지·쿨타임 등)','']];
+const MSN=Object.fromEntries(MS.map(x=>[x[0],x]));
+// 한계돌파 옵션 [키, 이름, 최대, 단위]
+const OM=[['atk','공격력',1000,'+'],['hp','HP',2000,'+'],['crit','크리티컬 확률',20,'%'],['stun','스턴',20,'+'],['sdmg','어빌리티 대미지',20,'%'],['bdmg','오의 대미지',20,'%'],['cdmg','체인 버스트 대미지',20,'%'],['capN','기본 공격 대미지 상한',20,'%'],['capS','어빌리티 대미지 상한',20,'%'],['capB','오의 대미지 상한',20,'%'],['heal','회복 상한',20,'%']];
+const OMN=Object.fromEntries(OM.map(x=>[x[0],x]));
+const MSPRE=c=>c==='fraux'?[
+ {t:'capA',v:15,r:100,m:'각성 R1 · 대미지 상한'},{t:'hp',v:15000,r:100,m:'각성 R1 · 최대 HP'},
+ {t:'capA',v:20,r:100,m:'각성 R2 · 대미지 상한'},{t:'capA',v:30,r:100,m:'각성 R2 · 업라이트/리버스 스탠스 중 상한'},
+ {t:'capN',v:35,r:100,m:'각성 R3 · □ 공격 상한'},{t:'capN',v:35,r:100,m:'각성 R3 · △ 공격 상한'},{t:'hp',v:15000,r:100,m:'각성 R3 · 최대 HP'},
+ {t:'capA',v:35,r:100,m:'각성 EX · 대미지 상한'},{t:'capA',v:35,r:100,m:'각성 EX · 대미지 상한'},
+ {t:'capS',v:45,r:50,m:'각성 EX · 데드랜즈 상한 (어빌리티 중 비중)'},{t:'capS',v:45,r:20,m:'각성 EX · 오퍼튜니티 상한 (어빌리티 중 비중)'},
+ {t:'supp',v:20,r:50,m:'업라이트 강화+ 추가 대미지 (유지율)'}]
+:[{t:'capA',v:15,r:100,m:'R1 · 대미지 상한 (공통 패턴 예시)'},{t:'capA',v:25,r:100,m:'R3 · 대미지 상한 (공통 패턴 예시)'},{t:'capA',v:35,r:100,m:'EX · 대미지 상한 (공통 패턴 예시)'},{t:'capA',v:35,r:100,m:'EX · 대미지 상한 (공통 패턴 예시)'}];
+const keepProg=(nb,ob)=>{if(ob){nb.ms=clone(ob.ms||[]);nb.om=clone(ob.om||blank().om)}return nb};
+const extraFlat=b=>(b.ms||[]).reduce((a,x)=>a+(x.t==='hp'?(+x.v||0)*((x.r??100)/100):0),0)+(b.om||[]).reduce((a,x)=>a+(x.t==='hp'?(+x.v||0):0),0);
 const PRE={
 p1:()=>{const c=C[ch];return{slots:[S('hp',15,'cap',15),S('hp',15,'cap',15),S('stun',15,'fate',15),S('stun',15,'uplift',15),S('stun',15,'guts',15),S('u:'+c[4],15,'',0),S('u:'+c[3],15,'',0),S('cap',15,'supp',15),S('lumen',15,'supp',15),S('war',15,'supp',15),S('gaegis',15,'spar',15),S('qab',15,'terra',15)],
 extras:[{src:'무기',t:'nova',l:35},{src:'무기',t:'cap',l:15},{src:'소환석',t:'bers',l:15}],stats:{hp:185000,atk:'',crit:'',stun:''},o:Object.assign(defO(),{booster:true,fateQ:true,mBasic:true,mAtk:true,mDef:true})}},
@@ -422,7 +463,7 @@ function levels(b){
 const hpMods=lv=>{let flat=0,pct=0;for(const k in lv){const m=TT(k)[4];if(m.flat)flat+=m.flat*ratio(k,lv[k]);if(m.hp)pct+=m.hp*ratio(k,lv[k])}return{flat,pct}};
 function evalB(b,coreHP){
  const{lv,base,cnt}=levels(b),L=k=>lv[k]||0,o=b.o;
- const hm=hpMods(lv);let hp;
+ const hm=hpMods(lv);hm.flat+=extraFlat(b);let hp;
  if(coreHP!=null)hp=(coreHP+hm.flat)*(1+hm.pct);else if(+b.stats.hp)hp=+b.stats.hp;else hp=(115000+hm.flat)*(1+hm.pct);
  const core=hp/(1+hm.pct)-hm.flat;
  const atk=+b.stats.atk||0,w=(o.skill??50)/100;
@@ -441,20 +482,26 @@ function evalB(b,coreHP){
    if(m.war)war+=m.war*r;
    if(m.dmg){const[v,cond]=m.dmg;dmg+=v*r*(cond==='on'?1:(u[cond]??1))}
   }
+  for(const x of (b.ms||[])){const v=+x.v||0;if(!v||!x.t)continue;const f=mode==='burst'?1:((x.r??100)/100);
+   if(x.t==='capA'){a+=v*f;if(mode==='sus')parts.push({n:'마스터 · '+(x.m||'전체 상한'),v:v*f,typ:'a'})}
+   else if(x.t==='capN'){n+=v*f;if(mode==='sus')parts.push({n:'마스터 · '+(x.m||'기본 공격 상한'),v:v*f,typ:'n'})}
+   else if(x.t==='capS'){s+=v*f;if(mode==='sus')parts.push({n:'마스터 · '+(x.m||'어빌리티 상한'),v:v*f,typ:'s'})}
+   else if(x.t==='dmg')dmg+=v/100*f;else if(x.t==='supp')supp+=v/100*f}
+  for(const x of (b.om||[])){const v=+x.v||0;if(!v)continue;if(x.t==='capN'){n+=v;if(mode==='sus')parts.push({n:'한계돌파 · 기본 공격 상한',v,typ:'n'})}else if(x.t==='capS'){s+=v;if(mode==='sus')parts.push({n:'한계돌파 · 어빌리티 상한',v,typ:'s'})}}
   const base0=+o.base||0;
   const capN=base0+a+n,capS=base0+a+s;
   res[mode]=((1-w)*(100+capN)+w*(100+capS))*(1+supp)*(1+war)*(1+dmg);
   res[mode+'Cap']=a;res[mode+'N']=n;res[mode+'S']=s;res[mode+'Supp']=supp;res[mode+'War']=war;res[mode+'Dmg']=dmg;
  }
- let def=0;if(o.mDef)def+=.06*Math.min(cnt.def+cnt.sup,5);if(L('fate')&&o.fateQ)def+=.05*ratio('fate',L('fate'));
+ let def=(b.ms||[]).reduce((q,x)=>q+(x.t==='def'?(+x.v||0)/100*((x.r??100)/100):0),0);if(o.mDef)def+=.06*Math.min(cnt.def+cnt.sup,5);if(L('fate')&&o.fateQ)def+=.05*ratio('fate',L('fate'));
  let sv=0;for(const k in lv){const m=TT(k)[4];if(m.sv)sv+=m.sv*ratio(k,lv[k])}
  res.surv=hp/1000*(1+def)+sv;
  let waste=0;const rows=Object.keys(lv).filter(k=>lv[k]>0).map(k=>{const mx=TT(k)[2],wv=mx?Math.max(0,(base[k]||0)-mx):0;waste+=wv;return{k,l:lv[k],mx,w:wv}});
- return Object.assign(res,{lv,cnt,L,hp,core,atk,rows,waste,parts,def});
+ return Object.assign(res,{lv,cnt,L,hp,core,atk,rows,waste,parts,def,b});
 }
 let refCache={};
-const ref=()=>{if(!refCache[ch])refCache[ch]=evalB(PRE.p1());return refCache[ch]};
-const idx=(r,k)=>k==='surv'?r.surv/ref().surv*100:r[k]/ref()[k]*100;
+const ref=b=>{const key=ch+'|'+(b?JSON.stringify([b.ms||[],b.om||[]]):'');if(!refCache[key]){const p=PRE.p1();if(b){p.ms=b.ms||[];p.om=b.om||[]}refCache[key]=evalB(p)}return refCache[key]};
+const idx=(r,k)=>{const R=ref(DB[ch]&&DB[ch].A);return k==='surv'?r.surv/R.surv*100:r[k]/R[k]*100};
 const W={sus:{sus:1},burst:{burst:1},bal:{sus:.5,burst:.2,surv:.3},surv:{surv:.7,sus:.3}};
 const GN={sus:'상시딜',burst:'한방딜',bal:'밸런스',surv:'생존'};
 const score=(r,g)=>{let s=0;for(const k in W[g])s+=W[g][k]*idx(r,k);return s};
@@ -504,6 +551,9 @@ function renderEditor(){
  ['booster','fateQ','lowHP','mBasic','mAtk','mDef'].forEach(k=>$(k).checked=!!b.o[k]);
  $('skill').value=b.o.skill??50;$('base').value=b.o.base??760;
  $('mA').value=d.mA||'';$('mB').value=d.mB||'';
+ b.ms=b.ms||[];b.om=b.om||blank().om;
+ $('msT').innerHTML=b.ms.length?b.ms.map((x,i)=>'<tr><td><select data-ms="'+i+'" data-f="t" aria-label="효과 종류">'+MS.map(o=>'<option value="'+o[0]+'"'+(o[0]===x.t?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></td><td class="r"><input type="number" data-ms="'+i+'" data-f="v" value="'+esc(x.v??'')+'" aria-label="수치"></td><td class="r"><input type="number" min="0" max="100" data-ms="'+i+'" data-f="r" value="'+esc(x.r??100)+'" aria-label="적용 비율"></td><td><input class="memo" data-ms="'+i+'" data-f="m" value="'+esc(x.m||'')+'" placeholder="예: EX · 데드랜즈 상한" aria-label="메모"></td><td class="r"><button class="btn t s" data-msdel="'+i+'">삭제</button></td></tr>').join(''):'<tr><td colspan="5" class="sub">아직 넣은 노드가 없어요. "노드 추가"나 "예시 불러오기"로 시작하세요.</td></tr>';
+ $('omT').innerHTML=b.om.map((x,i)=>{const o=OMN[x.t];return'<tr><td>'+(i+1)+'</td><td><select data-om="'+i+'" data-f="t" aria-label="한계돌파 '+(i+1)+'번 옵션"><option value="">—</option>'+OM.map(q=>'<option value="'+q[0]+'"'+(q[0]===x.t?' selected':'')+'>'+q[1]+'</option>').join('')+'</select></td><td class="r"><input type="number" min="0" max="'+(o?o[2]:20)+'" data-om="'+i+'" data-f="v" value="'+(x.t?esc(x.v??''):'')+'"'+(x.t?'':' disabled')+' aria-label="수치"><span class="u">'+(o?o[3]:'')+'</span></td></tr>'}).join('');
  const cmp=d.view==='cmp';
  document.querySelectorAll('#tabs button').forEach(t=>t.setAttribute('aria-pressed',t.dataset.v?cmp:(!cmp&&t.dataset.b===d.cur)));
  document.querySelector('.r2').hidden=cmp;$('cmpView').hidden=!cmp;
@@ -562,7 +612,9 @@ let tm;const later=()=>{clearTimeout(tm);tm=setTimeout(render,120)};
 const setCh=k=>{ch=k;ensure();renderEditor();render()};
 document.addEventListener('change',e=>{const t=e.target,b=B(),d=ensure();
  if(t.id==='chSel'){setCh(t.value);return}
- if(t.dataset.bk){const bb=d[t.dataset.bk];if(t.dataset.st)bb.stats[t.dataset.st]=t.value;else{const s=bb.slots[+t.dataset.i],f=t.dataset.f;s[f]=(f==='ml'||f==='sl')?Math.max(0,+t.value||0):t.value}}
+ if(t.dataset.ms!==undefined){const x=b.ms[+t.dataset.ms],f=t.dataset.f;x[f]=(f==='v'||f==='r')?(t.value===''?'':+t.value):t.value}
+ else if(t.dataset.om!==undefined){const x=b.om[+t.dataset.om],f=t.dataset.f;if(f==='t'){x.t=t.value;const o=OMN[t.value];if(o&&(!x.v||+x.v>o[2]))x.v=o[2];renderEditor()}else x.v=t.value===''?'':Math.min(+t.value,(OMN[x.t]||[0,0,20])[2])}
+ else if(t.dataset.bk){const bb=d[t.dataset.bk];if(t.dataset.st)bb.stats[t.dataset.st]=t.value;else{const s=bb.slots[+t.dataset.i],f=t.dataset.f;s[f]=(f==='ml'||f==='sl')?Math.max(0,+t.value||0):t.value}}
  else if(t.dataset.i!==undefined){const s=b.slots[+t.dataset.i],f=t.dataset.f;s[f]=(f==='ml'||f==='sl')?Math.max(0,+t.value||0):t.value}
  else if(t.dataset.x!==undefined){const x=b.extras[+t.dataset.x],f=t.dataset.f;x[f]=f==='l'?Math.max(0,+t.value||0):t.value}
  else if(t.id==='hp'||t.id==='atk')b.stats[t.id]=t.value;
@@ -579,16 +631,19 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  if(t.dataset.v){d.view=d.view==='cmp'?'edit':'cmp';renderEditor();render();return}
  if(t.id==='a2b'){d.B=clone(d.A);renderEditor();render();return}
  if(t.id==='b2a'){d.A=clone(d.B);t.textContent='현재 세팅에 적용했어요';setTimeout(()=>t.textContent='해볼 세팅을 현재 세팅으로 적용',1600);renderEditor();render();return}
- if(t.id==='bpre'){d.B=PRE.p1();renderEditor();render();return}
+ if(t.id==='bpre'){d.B=keepProg(PRE.p1(),d.B);renderEditor();render();return}
  if(t.dataset.g){goal=t.dataset.g;renderEditor();render();return}
  if(t.dataset.close!==undefined){t.closest('dialog').close();return}
  if(t.dataset.ap!==undefined){const x=window.__op[+t.dataset.ap];if(x){const s=B().slots[x.i];s[x.f]=x.to;if(x.f==='m'&&!s.ml)s.ml=15;if(x.f==='s'&&!s.sl)s.sl=15;if(+B().stats.hp)B().stats.hp=Math.round(x.r.hp)}renderEditor();render();return}
+ if(t.dataset.msdel!==undefined){B().ms.splice(+t.dataset.msdel,1);renderEditor();render();return}
+ if(t.id==='addMs'){(B().ms=B().ms||[]).push({t:'capA',v:'',r:100,m:''});renderEditor();render();return}
+ if(t.id==='msPre'){const bb=B();bb.ms=MSPRE(ch);if(ch==='fraux')bb.o.mBasic=true;renderEditor();render();return}
  if(t.dataset.del!==undefined){B().extras.splice(+t.dataset.del,1);renderEditor();render();return}
  const id=t.id;
  if(id==='openHelp'){$('help').showModal();drawFig();return}
  if(id==='openInstall'){$('install').showModal();return}
- if(id==='pre1'||id==='pre2')d[d.cur]=PRE[id==='pre1'?'p1':'p2']();
- else if(id==='clr')d[d.cur]=blank();
+ if(id==='pre1'||id==='pre2')d[d.cur]=keepProg(PRE[id==='pre1'?'p1':'p2'](),d[d.cur]);
+ else if(id==='clr')d[d.cur]=keepProg(blank(),d[d.cur]);
  else if(id==='copy'){const o=d.cur==='A'?'B':'A';d[o]=clone(B());t.textContent=(o==='A'?'현재 세팅':'해볼 세팅')+'에 복사했어요';setTimeout(()=>t.textContent='다른 세팅으로 복사',1600)}
  else if(id==='addX')B().extras.push({src:'무기',t:'',l:0});
  else return;
@@ -605,19 +660,21 @@ ensure();renderEditor();render();
 /* ── 세팅 공유 코드 ───────────────────── */
 const OK=['booster','fateQ','lowHP','mBasic','mAtk','mDef'],SRC=['무기','소환석','한돌','기타'];
 const b64u={enc:u=>{let s='';u.forEach(x=>s+=String.fromCharCode(x));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},dec:t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';const s=atob(t);return Uint8Array.from(s,c=>c.charCodeAt(0))}};
-const pack=(c,b)=>JSON.stringify([1,c,b.slots.map(x=>[x.m||0,+x.ml||0,x.s||0,+x.sl||0]),b.extras.filter(x=>x.t).map(x=>[SRC.indexOf(x.src),x.t,+x.l||0]),[+b.stats.hp||0,+b.stats.atk||0],OK.reduce((a,k,i)=>a|(b.o[k]?1<<i:0),0),b.o.skill??50,b.o.base??760]);
+const pack=(c,b)=>JSON.stringify([2,c,b.slots.map(x=>[x.m||0,+x.ml||0,x.s||0,+x.sl||0]),b.extras.filter(x=>x.t).map(x=>[SRC.indexOf(x.src),x.t,+x.l||0]),[+b.stats.hp||0,+b.stats.atk||0],OK.reduce((a,k,i)=>a|(b.o[k]?1<<i:0),0),b.o.skill??50,b.o.base??760,(b.ms||[]).map(x=>[x.t,+x.v||0,x.r??100,x.m||'']),(b.om||[]).map(x=>[x.t||0,+x.v||0])]);
 async function encode(c,b){const raw=new TextEncoder().encode(pack(c,b));
  if('CompressionStream' in window){try{const z=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());return'RL1.'+b64u.enc(z)}catch(e){}}
  return'RL1j.'+b64u.enc(raw)}
 async function decode(code){code=(code||'').trim();const m=code.match(/RL1(j?)\.([A-Za-z0-9_-]+)/);if(!m)throw new Error('코드 형식이 아니에요. RL1. 로 시작하는 코드를 통째로 붙여 넣어 주세요.');
  let bytes=b64u.dec(m[2]);if(!m[1]){if(!('DecompressionStream' in window))throw new Error('이 브라우저는 압축 코드를 못 읽어요. 크롬·엣지·사파리 최신 버전을 써 주세요.');bytes=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}
- const a=JSON.parse(new TextDecoder().decode(bytes));if(!Array.isArray(a)||a[0]!==1)throw new Error('지원하지 않는 코드 버전이에요.');
+ const a=JSON.parse(new TextDecoder().decode(bytes));if(!Array.isArray(a)||(a[0]!==1&&a[0]!==2))throw new Error('지원하지 않는 코드 버전이에요.');
  const c=a[1];if(!C[c])throw new Error('알 수 없는 캐릭터 코드예요.');
  const prevCh=ch;ch=c;const bad=[];const ok=k=>{if(!k)return'';if(TT(k))return k;bad.push(k);return''};
  const b=blank();b.slots=(a[2]||[]).slice(0,12).map(x=>({m:ok(x[0]),ml:Math.max(0,+x[1]||0),s:ok(x[2]),sl:Math.max(0,+x[3]||0)}));while(b.slots.length<12)b.slots.push({m:'',ml:15,s:'',sl:15});
  b.extras=(a[3]||[]).map(x=>({src:SRC[x[0]]||'기타',t:ok(x[1]),l:Math.max(0,+x[2]||0)}));if(!b.extras.length)b.extras=[{src:'무기',t:'',l:0}];
  b.stats={hp:a[4]&&a[4][0]?String(a[4][0]):'',atk:a[4]&&a[4][1]?String(a[4][1]):'',crit:'',stun:''};
- OK.forEach((k,i)=>b.o[k]=!!(a[5]&(1<<i)));b.o.skill=+a[6]||50;b.o.base=+a[7]||760;ch=prevCh;
+ OK.forEach((k,i)=>b.o[k]=!!(a[5]&(1<<i)));b.o.skill=+a[6]||50;b.o.base=+a[7]||760;
+ if(a[0]===2){b.ms=(a[8]||[]).filter(x=>MSN[x[0]]).map(x=>({t:x[0],v:+x[1]||0,r:+x[2]||0,m:String(x[3]||'').slice(0,60)}));b.om=(a[9]||[]).slice(0,4).map(x=>({t:OMN[x[0]]?x[0]:'',v:+x[1]||0}));while(b.om.length<4)b.om.push({t:'',v:20})}
+ ch=prevCh;
  return{c,b,bad}}
 let expWhich='A',impData=null;
 async function showExport(which){const d=ensure();expWhich=which==='cur'?d.cur:which;const b=d[expWhich];
@@ -636,7 +693,7 @@ async function previewImport(){const v=$('impCode').value;impData=null;$('impA')
  catch(e){$('impPrev').innerHTML='<p class="warn">'+esc(e.message||'코드를 읽지 못했어요.')+'</p>'}}
 const idx2=(c,r,k)=>{const pc=ch;ch=c;const v=idx(r,k);ch=pc;return v};
 function openImport(target,code){$('impCode').value=code||'';$('imp').dataset.target=target||'';$('imp').showModal();previewImport()}
-function applyImport(k){if(!impData)return;ch=impData.c;const d=ensure();d[k]=clone(impData.b);if(k==='B'){d.view='cmp'}else{d.cur='A';d.view='edit'}
+function applyImport(k){if(!impData)return;ch=impData.c;const d=ensure();d[k]=$('impKeep').checked?keepProg(clone(impData.b),d[k]):clone(impData.b);if(k==='B'){d.view='cmp'}else{d.cur='A';d.view='edit'}
  $('imp').close();renderEditor();render();try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
 document.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
  if(t.id==='openExport'||t.dataset.exp){await showExport(t.dataset.exp||'cur');return}
