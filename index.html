@@ -108,7 +108,7 @@ main{padding:16px}.r3{grid-template-columns:1fr}.kpis{grid-template-columns:repe
 /* ── 게임 테마: 하늘섬의 밤하늘 + 금장 ───────────────────────── */
 body{background:#0A1324}
 body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:url(assets/bg.jpg) center 20%/cover no-repeat;animation:kb 40s ease-in-out infinite alternate;transform-origin:50% 30%}
-body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(10,19,36,.30) 0%,rgba(10,19,36,.52) 40%,rgba(7,14,27,.80) 100%),radial-gradient(120% 80% at 50% 0%,transparent 40%,rgba(7,14,27,.55) 100%)}
+body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(10,19,36,.18) 0%,rgba(10,19,36,.34) 40%,rgba(7,14,27,.62) 100%),radial-gradient(120% 80% at 50% 0%,transparent 40%,rgba(7,14,27,.55) 100%)}
 @keyframes kb{from{transform:scale(1)}to{transform:scale(1.06)}}
 .app{position:relative;z-index:1}
 .top p{color:#E8ECF5;text-shadow:0 1px 2px rgba(0,0,0,.9),0 0 12px rgba(7,14,27,.95)}
@@ -158,6 +158,47 @@ dialog::backdrop{background:rgba(3,7,14,.6);backdrop-filter:blur(3px)}
 .dlg h2{color:var(--gold2)}
 .dlg li b{color:var(--gold2)}
 .mchar{background:var(--field)!important;border-color:rgba(217,179,108,.3)!important;color:var(--gold2)}
+
+/* ── 리퀴드 글래스: 배경이 은은하게 비치되 글자는 또렷하게 ───────── */
+:root{--glass:rgba(13,24,46,.52);--glass-hi:rgba(255,255,255,.16);--glass-edge:rgba(255,255,255,.18)}
+.panel,.kpi,.side,.seg,dialog{
+ background:linear-gradient(155deg,rgba(255,255,255,.13) 0%,rgba(255,255,255,.04) 38%,rgba(255,255,255,.02) 62%,rgba(255,255,255,.07) 100%),var(--glass);
+ -webkit-backdrop-filter:blur(26px) saturate(170%) brightness(.92);backdrop-filter:blur(26px) saturate(170%) brightness(.92);
+ border:1px solid var(--glass-edge);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 1px 0 0 rgba(255,255,255,.08),inset 0 -1px 0 rgba(0,0,0,.25),0 24px 50px -28px rgba(0,0,0,.75)}
+.side{border-radius:0;border-width:0 1px 0 0;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02)),rgba(8,15,30,.55)}
+.panel::after,.kpi::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+ background:radial-gradient(120% 60% at 15% -10%,rgba(255,255,255,.14),transparent 55%),radial-gradient(80% 40% at 100% 110%,rgba(217,179,108,.08),transparent 60%);mix-blend-mode:screen}
+.panel>*,.kpi>*{position:relative;z-index:1}
+.kpi.on{border-color:rgba(243,217,155,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 0 1px rgba(217,179,108,.35),0 0 30px -6px rgba(217,179,108,.5)}
+.seg{border-color:var(--glass-edge)}
+.seg button{color:#C3CCDE}
+.slots select,.xt select,.meas input,.search,.crow select,.cin input{background:rgba(6,12,25,.55);border:1px solid rgba(255,255,255,.14);color:var(--ink)}
+.slots input,.xt input,.crow input{color:var(--ink)}
+td{border-bottom-color:rgba(255,255,255,.09)}
+.ph span,.kpi .l,.kpi .n,.sub,.calib,.checks p,.tg small,.field label{color:#A9B5CB}
+.panel,.kpi{text-shadow:0 1px 1px rgba(0,0,0,.35)}
+/* ── 나란히 비교 ───────────────────────── */
+.cmpv[hidden],.r2[hidden]{display:none}
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.ccol{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:12px;background:rgba(6,12,25,.32);border:1px solid rgba(255,255,255,.08)}
+.ccol:last-child{border-color:rgba(217,179,108,.35)}
+.ct{display:flex;align-items:baseline;gap:10px}.ct b{font-size:16px;font-weight:700;color:var(--gold2)}.ct span{font-size:12px;color:#A9B5CB}
+.cm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cm div{padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column}
+.cm span{font-size:12px;color:#A9B5CB}.cm strong{font-size:20px;font-weight:600;line-height:1.3;white-space:nowrap}
+.cm em{font-style:normal;font-size:12px;color:#A9B5CB}.cm em.up{color:#8FE3B0}.cm em.dn{color:var(--warn)}
+.cin{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cin label{font-size:12px;color:#A9B5CB}.cin input{width:100%;border-radius:8px;padding:7px 10px;font-size:13px;margin-top:3px}
+.cw{margin:0;font-size:12px;color:var(--warn)}
+.crows{display:flex;flex-direction:column;gap:4px}
+.crow{display:grid;grid-template-columns:22px minmax(0,1.2fr) 44px minmax(0,1fr) 44px;gap:6px;align-items:center;padding:4px 6px;border-radius:8px;transition:background .3s}
+.crow .n{color:#A9B5CB;font-size:12px}
+.crow select{border-radius:8px;padding:6px 8px;font-size:13px;min-height:34px;width:100%}.crow select.m{font-weight:500}
+.crow input{width:100%;border:0;border-bottom:1px solid rgba(255,255,255,.18);background:none;text-align:right;font-size:13px;padding:5px 2px}
+.crow.d{background:rgba(217,179,108,.14);box-shadow:inset 2px 0 0 var(--gold)}
+@media(max-width:1080px){.cgrid{grid-template-columns:1fr}}
+@media(max-width:640px){.cm{grid-template-columns:repeat(2,minmax(0,1fr))}.crow{grid-template-columns:20px minmax(0,1fr) 40px;}.crow select:nth-of-type(2){grid-column:2}}
+@media(max-width:900px){#tabs{flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -172,7 +213,7 @@ dialog::backdrop{background:rgba(3,7,14,.6);backdrop-filter:blur(3px)}
 <div class="top">
 <select class="mchar" id="chSel" aria-label="캐릭터 선택"></select>
 <div class="tt"><h1 id="chName">프라우</h1><p>추천 세팅을 100으로 놓은 지수 · 같은 캐릭터 안에서만 비교해요</p></div>
-<div class="seg" id="tabs" role="group" aria-label="편집할 세팅"><button data-b="A">내 세팅 A</button><button data-b="B">비교 세팅 B</button></div>
+<div class="seg" id="tabs" role="group" aria-label="편집할 세팅"><button data-b="A">현재 세팅</button><button data-b="B">해볼 세팅</button><button data-v="cmp">나란히 비교</button></div>
 <div class="seg" id="goal" role="group" aria-label="목표"><button data-g="sus">상시딜</button><button data-g="burst">한방딜</button><button data-g="bal">밸런스</button><button data-g="surv">생존</button></div>
 </div>
 
@@ -191,6 +232,12 @@ dialog::backdrop{background:rgba(3,7,14,.6);backdrop-filter:blur(3px)}
 </section>
 </div>
 
+<section class="panel cmpv" id="cmpView" hidden>
+<div class="ph"><h2>현재 세팅 vs 해볼 세팅</h2><span>다른 칸은 금색으로 표시돼요 · 양쪽 모두 여기서 바로 고칠 수 있어요</span></div>
+<div class="cgrid"><div class="ccol"><div class="chd" id="hdA"></div><div class="crows" id="rowsA"></div></div><div class="ccol"><div class="chd" id="hdB"></div><div class="crows" id="rowsB"></div></div></div>
+<div class="btns"><button class="btn" id="a2b">현재 세팅을 해볼 세팅으로 복사</button><button class="btn" id="bpre">해볼 세팅에 추천 불러오기</button><button class="btn k" id="b2a">해볼 세팅을 현재 세팅으로 적용</button></div>
+</section>
+
 <div class="row r3">
 <section class="panel">
 <div class="ph"><h2>상한 구성</h2><span id="capSum"></span></div>
@@ -198,9 +245,9 @@ dialog::backdrop{background:rgba(3,7,14,.6);backdrop-filter:blur(3px)}
 <div class="legend" id="legend"></div>
 </section>
 <section class="panel">
-<div class="ph"><h2>A와 B 비교</h2><span>실측 딜로 보정</span></div>
-<table><thead><tr><th>항목</th><th class="r">A</th><th class="r">B</th><th class="r">차이</th></tr></thead><tbody id="cmp"></tbody></table>
-<div class="meas"><label>A 실측 딜<input type="number" id="mA" inputmode="numeric" placeholder="예: 380000000"></label><label>B 실측 딜<input type="number" id="mB" inputmode="numeric" placeholder="예: 402000000"></label></div>
+<div class="ph"><h2>현재 vs 해볼 세팅</h2><span>실측 딜로 보정</span></div>
+<table><thead><tr><th>항목</th><th class="r">현재</th><th class="r">해볼</th><th class="r">차이</th></tr></thead><tbody id="cmp"></tbody></table>
+<div class="meas"><label>현재 세팅 실측 딜<input type="number" id="mA" inputmode="numeric" placeholder="예: 380000000"></label><label>해볼 세팅 실측 딜<input type="number" id="mB" inputmode="numeric" placeholder="예: 402000000"></label></div>
 <p class="calib" id="calib"></p>
 </section>
 <section class="panel st">
@@ -328,14 +375,14 @@ const blank=()=>({slots:Array.from({length:12},()=>S('',15,'',15)),extras:[{src:
 const PRE={
 p1:()=>{const c=C[ch];return{slots:[S('hp',15,'cap',15),S('hp',15,'cap',15),S('stun',15,'fate',15),S('stun',15,'uplift',15),S('stun',15,'guts',15),S('u:'+c[4],15,'',0),S('u:'+c[3],15,'',0),S('cap',15,'supp',15),S('lumen',15,'supp',15),S('war',15,'supp',15),S('gaegis',15,'spar',15),S('qab',15,'terra',15)],
 extras:[{src:'무기',t:'nova',l:35},{src:'무기',t:'cap',l:15},{src:'소환석',t:'bers',l:15}],stats:{hp:185000,atk:'',crit:'',stun:''},o:Object.assign(defO(),{booster:true,fateQ:true,mBasic:true,mAtk:true,mDef:true})}},
-p2:()=>{const c=C[ch],code=c[1]>=.4?'beta':'alpha';return{slots:[S(code,15,'cap',15),S(code,15,'cap',15),S('gamma',15,'cap',15),S('gamma',15,'cap',15),S('u:'+c[3],15,'',0),S('war',15,'supp',15),S('bers',15,'supp',15),S('lumen',15,'supp',15),S('hp',15,'potion',15),S('stun',15,'uplift',15),S('gaegis',15,'guts',15),S('qab',15,'revive',15)],
+p2:()=>{const c=C[ch],code=c[1]>=.4?'beta':'alpha';return{slots:[S(code,15,'cap',15),S(code,15,'cap',15),S('gamma',15,'cap',15),S('gamma',15,'flare',15),S('u:'+c[3],15,'',0),S('war',15,'supp',15),S('bers',15,'supp',15),S('lumen',15,'supp',15),S('hp',15,'potion',15),S('stun',15,'uplift',15),S('gaegis',15,'guts',15),S('qab',15,'revive',15)],
 extras:[{src:'무기',t:'cap',l:15}],stats:{hp:150000,atk:'',crit:'',stun:''},o:defO()}}
 };
 let DB={};
 let goal='sus';
 try{const s=JSON.parse(localStorage.getItem('relink-sim-v2')||'null');if(s&&s.DB){DB=s.DB;ch=C[s.ch]?s.ch:ch;goal=s.goal||goal}}catch(e){}
 const save=()=>{try{localStorage.setItem('relink-sim-v2',JSON.stringify({DB,ch,goal}))}catch(e){}};
-const ensure=()=>{if(!DB[ch])DB[ch]={A:blank(),B:PRE.p1(),cur:'A',mA:'',mB:''};return DB[ch]};
+const ensure=()=>{if(!DB[ch])DB[ch]={A:blank(),B:PRE.p1(),cur:'A',mA:'',mB:'',view:'edit'};return DB[ch]};
 const B=()=>{const d=ensure();return d[d.cur]};
 const clone=o=>JSON.parse(JSON.stringify(o));
 
@@ -431,7 +478,10 @@ function renderEditor(){
  ['booster','fateQ','lowHP','mBasic','mAtk','mDef'].forEach(k=>$(k).checked=!!b.o[k]);
  $('skill').value=b.o.skill??50;$('base').value=b.o.base??760;
  $('mA').value=d.mA||'';$('mB').value=d.mB||'';
- document.querySelectorAll('#tabs button').forEach(t=>t.setAttribute('aria-pressed',t.dataset.b===d.cur));
+ const cmp=d.view==='cmp';
+ document.querySelectorAll('#tabs button').forEach(t=>t.setAttribute('aria-pressed',t.dataset.v?cmp:(!cmp&&t.dataset.b===d.cur)));
+ document.querySelector('.r2').hidden=cmp;$('cmpView').hidden=!cmp;
+ if(cmp)['A','B'].forEach(k=>{const bb=d[k];$('rows'+k).innerHTML=bb.slots.map((s,i)=>'<div class="crow" id="cr'+k+i+'"><span class="n">'+(i+1)+'</span><select class="m" data-bk="'+k+'" data-i="'+i+'" data-f="m" aria-label="'+(k==='A'?'현재':'해볼')+' '+(i+1)+'번 1번째 스킬">'+opts(s.m,1)+'</select><input type="number" min="0" max="30" data-bk="'+k+'" data-i="'+i+'" data-f="ml" value="'+s.ml+'" aria-label="레벨"><select data-bk="'+k+'" data-i="'+i+'" data-f="s" aria-label="'+(k==='A'?'현재':'해볼')+' '+(i+1)+'번 2번째 스킬">'+opts(s.s,1)+'</select><input type="number" min="0" max="30" data-bk="'+k+'" data-i="'+i+'" data-f="sl" value="'+s.sl+'" aria-label="레벨"></div>').join('')});
  document.querySelectorAll('#goal button').forEach(t=>t.setAttribute('aria-pressed',t.dataset.g===goal));
 }
 const prev={};
@@ -463,19 +513,31 @@ function render(){
   if(mx&&x.l<mx&&x.k!=='cap')eff='≈ '+Math.round(x.l/mx*100)+'% · '+eff;
   return'<tr><td>'+esc(t[0])+'</td><td class="r">'+x.l+' / '+(mx||'?')+'</td><td class="sub">'+esc(eff)+'</td><td class="r">'+j+'</td></tr>'}).join('')||'<tr><td colspan="4" class="sub">진을 넣으면 합계가 나와요.</td></tr>';
  const ra=evalB(d.A),rb=evalB(d.B);
+ if(d.view==='cmp')renderCmp(d,ra,rb);
  const cr=(n,x,y,p)=>{const dd=p?(x?(y/x*100-100):0):y-x;return'<tr><td>'+n+'</td><td class="r">'+(p?f1(x):fmt(x))+'</td><td class="r">'+(p?f1(y):fmt(y))+'</td><td class="r">'+(dd>0?'+':'')+(p?f1(dd)+'%':fmt(dd))+'</td></tr>'};
  $('cmp').innerHTML=cr('상시딜',idx(ra,'sus'),idx(rb,'sus'),1)+cr('한방딜',idx(ra,'burst'),idx(rb,'burst'),1)+cr('생존',idx(ra,'surv'),idx(rb,'surv'),1)+cr('추정 HP',ra.hp,rb.hp)+cr('대미지 상한 Lv',ra.L('cap'),rb.L('cap'))+cr('기초능력 진',ra.cnt.basic,rb.cnt.basic);
  const mA=+d.mA,mB=+d.mB;
  if(mA&&mB){const act=mB/mA*100-100,pre=idx(rb,'sus')/idx(ra,'sus')*100-100,gap=act-pre;
-  $('calib').innerHTML='실측 B가 A보다 <b>'+(act>0?'+':'')+f1(act)+'%</b>, 계산은 '+(pre>0?'+':'')+f1(pre)+'%. '+(Math.abs(gap)<3?'예측이 잘 맞아요.':'차이 '+f1(Math.abs(gap))+'%p · 딜 비중이나 기본 상한을 조정해 보세요.')}
+  $('calib').innerHTML='실측으로는 해볼 세팅이 <b>'+(act>0?'+':'')+f1(act)+'%</b>, 계산은 '+(pre>0?'+':'')+f1(pre)+'%. '+(Math.abs(gap)<3?'예측이 잘 맞아요.':'차이 '+f1(Math.abs(gap))+'%p · 딜 비중이나 기본 상한을 조정해 보세요.')}
  else $('calib').textContent='같은 허수아비·같은 시간으로 잰 딜을 넣으면 계산과 맞춰 봐요.';
  save();
+}
+function renderCmp(d,ra,rb){
+ const capT=(b,r)=>capCurve(r.L('cap'))+(b.o.mBasic?20*Math.min(r.cnt.basic,5):0)+r.parts.reduce((a,p)=>a+p.v,0);
+ const dif=(x,y)=>{const v=y/x*100-100;return'<em class="'+(v>0.05?'up':v<-0.05?'dn':'')+'">'+(v>0?'+':'')+f1(v)+'%</em>'};
+ const H=(k,r,o)=>{const b=d[k];const st=[['상시딜',idx(r,'sus'),idx(o,'sus')],['한방딜',idx(r,'burst'),idx(o,'burst')],['생존',idx(r,'surv'),idx(o,'surv')]];
+  return'<div class="ct"><b>'+(k==='A'?'현재 세팅':'해볼 세팅')+'</b><span>'+(k==='A'?'지금 끼고 있는 진':'바꿔 보고 싶은 진')+'</span></div><div class="cm">'+st.map(x=>'<div><span>'+x[0]+'</span><strong>'+f1(x[1])+'</strong>'+(k==='B'?dif(x[2],x[1]):'<em>&nbsp;</em>')+'</div>').join('')+'<div><span>상한</span><strong>+'+fmt(capT(b,r))+'%</strong><em>&nbsp;</em></div></div><div class="cin"><label>최대 HP<input type="number" data-bk="'+k+'" data-st="hp" value="'+esc(b.stats.hp)+'" placeholder="추정 '+fmt(r.hp)+'" inputmode="numeric"></label><label>공격력<input type="number" data-bk="'+k+'" data-st="atk" value="'+esc(b.stats.atk)+'" placeholder="예: 31000" inputmode="numeric"></label></div>'+(r.L('nova')&&r.hp>200000?'<p class="cw">HP '+fmt(r.hp)+' · 카타스트로피 노바 꺼짐</p>':'')};
+ const ae=document.activeElement;const keep=ae&&ae.dataset&&ae.dataset.st?[ae.dataset.bk,ae.dataset.st,ae.selectionStart]:null;
+ $('hdA').innerHTML=H('A',ra,rb);$('hdB').innerHTML=H('B',rb,ra);
+ if(keep){const el=document.querySelector('[data-bk="'+keep[0]+'"][data-st="'+keep[1]+'"]');if(el){el.focus();try{el.setSelectionRange(keep[2],keep[2])}catch(e){}}}
+ d.A.slots.forEach((a,i)=>{const b=d.B.slots[i],df=a.m!==b.m||a.s!==b.s||(+a.ml)!==(+b.ml)||(+a.sl)!==(+b.sl);const ea=$('crA'+i),eb=$('crB'+i);if(ea)ea.classList.toggle('d',df);if(eb)eb.classList.toggle('d',df)});
 }
 let tm;const later=()=>{clearTimeout(tm);tm=setTimeout(render,120)};
 const setCh=k=>{ch=k;ensure();renderEditor();render()};
 document.addEventListener('change',e=>{const t=e.target,b=B(),d=ensure();
  if(t.id==='chSel'){setCh(t.value);return}
- if(t.dataset.i!==undefined){const s=b.slots[+t.dataset.i],f=t.dataset.f;s[f]=(f==='ml'||f==='sl')?Math.max(0,+t.value||0):t.value}
+ if(t.dataset.bk){const bb=d[t.dataset.bk];if(t.dataset.st)bb.stats[t.dataset.st]=t.value;else{const s=bb.slots[+t.dataset.i],f=t.dataset.f;s[f]=(f==='ml'||f==='sl')?Math.max(0,+t.value||0):t.value}}
+ else if(t.dataset.i!==undefined){const s=b.slots[+t.dataset.i],f=t.dataset.f;s[f]=(f==='ml'||f==='sl')?Math.max(0,+t.value||0):t.value}
  else if(t.dataset.x!==undefined){const x=b.extras[+t.dataset.x],f=t.dataset.f;x[f]=f==='l'?Math.max(0,+t.value||0):t.value}
  else if(t.id==='hp'||t.id==='atk')b.stats[t.id]=t.value;
  else if(t.id==='skill'||t.id==='base')b.o[t.id]=+t.value;
@@ -487,7 +549,11 @@ document.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){const v=t.
  if(t.type==='number'||t.type==='range')t.dispatchEvent(new Event('change',{bubbles:true}))});
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=ensure();
  if(t.dataset.c){setCh(t.dataset.c);return}
- if(t.dataset.b){d.cur=t.dataset.b;renderEditor();render();return}
+ if(t.dataset.b){d.cur=t.dataset.b;d.view='edit';renderEditor();render();return}
+ if(t.dataset.v){d.view=d.view==='cmp'?'edit':'cmp';renderEditor();render();return}
+ if(t.id==='a2b'){d.B=clone(d.A);renderEditor();render();return}
+ if(t.id==='b2a'){d.A=clone(d.B);t.textContent='현재 세팅에 적용했어요';setTimeout(()=>t.textContent='해볼 세팅을 현재 세팅으로 적용',1600);renderEditor();render();return}
+ if(t.id==='bpre'){d.B=PRE.p1();renderEditor();render();return}
  if(t.dataset.g){goal=t.dataset.g;renderEditor();render();return}
  if(t.dataset.close!==undefined){t.closest('dialog').close();return}
  if(t.dataset.ap!==undefined){const x=window.__op[+t.dataset.ap];if(x){const s=B().slots[x.i];s[x.f]=x.to;if(x.f==='m'&&!s.ml)s.ml=15;if(x.f==='s'&&!s.sl)s.sl=15;if(+B().stats.hp)B().stats.hp=Math.round(x.r.hp)}renderEditor();render();return}
@@ -497,7 +563,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  if(id==='openInstall'){$('install').showModal();return}
  if(id==='pre1'||id==='pre2')d[d.cur]=PRE[id==='pre1'?'p1':'p2']();
  else if(id==='clr')d[d.cur]=blank();
- else if(id==='copy'){const o=d.cur==='A'?'B':'A';d[o]=clone(B());t.textContent=(o==='A'?'내 세팅 A':'비교 세팅 B')+'에 복사했어요';setTimeout(()=>t.textContent='다른 세팅으로 복사',1600)}
+ else if(id==='copy'){const o=d.cur==='A'?'B':'A';d[o]=clone(B());t.textContent=(o==='A'?'현재 세팅':'해볼 세팅')+'에 복사했어요';setTimeout(()=>t.textContent='다른 세팅으로 복사',1600)}
  else if(id==='addX')B().extras.push({src:'무기',t:'',l:0});
  else return;
  renderEditor();render()});
