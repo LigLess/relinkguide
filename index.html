@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>리링크 세팅 시뮬레이터</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="리링크 세팅">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 조용한 장비 점검표. 판단은 숫자로, 설명은 한 줄로.
+   IDEA: RPG 장비창 옆의 비교 시트 — 칸을 바꾸면 오른쪽 지수가 바로 움직인다.
+   PICTURE: 대미지 상한 선이 올라가며 잘리던 대미지가 살아나는 움직이는 막대.
+   COLOUR and TYPE: 흰 종이 + 검정 잉크, 회색 한 단계, 경고색 한 가지. IBM Plex Sans KR 하나.
+   LAYOUT: 12단, 왼쪽 3단 제목 / 오른쪽 9단 내용, 화면 폭을 꽉 채움. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#111214);--ink:light-dark(#111111,#f2f2f2);--sub:light-dark(#6b6b6b,#9a9a9a);
+--line:light-dark(#e6e6e6,#2a2b2e);--mid:light-dark(#bdbdbd,#55575c);--warn:light-dark(#a3452b,#e0805f);--glass:light-dark(rgba(255,255,255,.72),rgba(17,18,20,.72))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "IBM Plex Sans KR","Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.wrap{padding:0 clamp(16px,3vw,48px)}
+header{position:sticky;top:0;z-index:10;background:var(--glass);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border-bottom:1px solid var(--line);box-shadow:0 6px 18px -14px rgba(0,0,0,.25)}
+header .wrap{display:flex;align-items:center;gap:8px 24px;min-height:60px;flex-wrap:wrap}
+header h1{font-size:16px;font-weight:600;margin:0}
+header .chs{width:auto;min-width:170px;font-weight:500}
+header p{margin:0;color:var(--sub);font-size:13px;flex:1}
+.tabs{display:flex;gap:4px}
+.tabs button,.seg button{border:0;background:none;color:var(--sub);font:inherit;font-size:14px;padding:10px 12px;min-height:44px;cursor:pointer;border-bottom:2px solid transparent}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink);font-weight:500}
+.seg{display:flex;flex-wrap:wrap;gap:0;border-bottom:1px solid var(--line);margin-bottom:8px}
+.seg button[aria-pressed=true]{color:var(--bg);background:var(--ink);border-bottom-color:var(--ink)}
+section{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0 32px;padding:56px 0;border-top:1px solid var(--ink)}
+section:first-of-type{border-top:0}
+.hd{grid-column:span 3}.bd{grid-column:span 9}
+.hd h2{font-size:18px;font-weight:600;margin:0 0 6px;line-height:1.3}
+.hd p{margin:0;color:var(--sub);font-size:14px}
+@media(max-width:900px){.hd,.bd{grid-column:1/-1}.hd{margin-bottom:20px}}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:start}
+@media(max-width:1100px){.hero{grid-template-columns:1fr}}
+.big{font-weight:300;font-size:clamp(72px,10vw,136px);line-height:1;letter-spacing:-.02em}
+.big small{font-size:.32em;color:var(--sub);margin-left:10px;letter-spacing:0}
+.bigcap{color:var(--sub);margin:12px 0 0;font-size:14px}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:28px;border-top:1px solid var(--line);padding-top:16px}
+.trio div{font-size:13px;color:var(--sub)}.trio b{display:block;font-size:30px;font-weight:300;color:var(--ink)}
+.trio div.on b{font-weight:500}
+table{width:100%;border-collapse:collapse}
+th{font-weight:400;color:var(--sub);font-size:13px;text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--ink)}
+td{padding:9px 10px 9px 0;border-bottom:1px solid var(--line);vertical-align:middle}
+.r{text-align:right;white-space:nowrap}
+.off{color:var(--sub)}
+.warn{color:var(--warn)}
+.stackbar{display:flex;height:14px;margin:22px 0 8px;background:var(--line)}
+.stackbar i{display:block;height:100%;background:var(--mid);border-right:2px solid var(--bg);transition:width .5s cubic-bezier(.23,1,.32,1);transform-origin:bottom;animation:rise .6s cubic-bezier(.23,1,.32,1)}
+.stackbar i.k{background:var(--ink)}
+@keyframes rise{from{transform:scaleY(.9)}to{transform:none}}
+.ed td{padding:6px 8px 6px 0}
+select,input[type=number]{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:0;border-bottom:1px solid var(--mid);border-radius:0;padding:8px 2px;min-height:44px;width:100%}
+input[type=number]{width:72px;text-align:right}
+input[type=range]{width:100%;accent-color:var(--ink);min-height:44px}
+select:focus,input:focus,button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.cat{font-size:13px;color:var(--sub);white-space:nowrap}
+.cat.basic{color:var(--ink);font-weight:500}
+.btn{font:inherit;font-size:14px;min-height:44px;padding:0 16px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn.k{background:var(--ink);color:var(--bg)}
+.btn.t{border-color:transparent;padding:0 8px;color:var(--sub)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 28px}
+@media(max-width:700px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+label.f{display:block;font-size:13px;color:var(--sub)}
+label.f input{width:100%;text-align:left;display:block;margin-top:2px}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.chk input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--ink);flex:none}
+.chk span small{display:block;color:var(--sub);font-size:13px}
+ol.adv{list-style:none;margin:0;padding:0;counter-reset:a}
+ol.adv li{counter-increment:a;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+ol.adv li::before{content:counter(a);color:var(--sub)}
+ol.adv b{font-weight:500}
+ol.adv p{margin:2px 0 0;color:var(--sub);font-size:14px}
+ol.adv .g{white-space:nowrap;font-size:14px;text-align:right}
+ol.adv .apply{margin-top:6px;min-height:36px;font-size:13px;padding:0 12px}
+h3.sub{font-size:15px;font-weight:600;margin:32px 0 4px}
+.note{color:var(--sub);font-size:13px;margin:14px 0 0}
+.fig{position:relative;height:300px;border-bottom:1px solid var(--line)}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.capg{animation:cap 7s cubic-bezier(.23,1,.32,1) infinite}
+@keyframes cap{0%,40%{transform:translateY(0)}55%,90%{transform:translateY(-90px)}100%{transform:translateY(0)}}
+.bars rect{transform-box:fill-box;transform-origin:bottom;animation:grow 7s cubic-bezier(.23,1,.32,1) infinite}
+@keyframes grow{0%{transform:scaleY(.15)}14%,100%{transform:none}}
+.expl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:24px}
+.expl h3{font-size:15px;font-weight:600;margin:0 0 4px}.expl p{margin:0;color:var(--sub);font-size:14px}
+ul.as{margin:24px 0 0;padding:0;list-style:none}ul.as li{padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}ul.as b{font-weight:500}
+@media(max-width:700px){.expl{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:600px){.ed thead{display:none}.ed tr{display:grid;grid-template-columns:auto 1fr 80px;gap:4px 8px;padding:10px 0;border-bottom:1px solid var(--line)}.ed td{border:0;padding:0}.ed td.sub{grid-column:2}.ed td.n{grid-row:span 2}
+.lv th:nth-child(2),.lv td:nth-child(2){display:none}.lv{font-size:13px}.trio b{font-size:24px}}
+footer{padding:40px 0 64px;border-top:1px solid var(--ink);color:var(--sub);font-size:13px}
+footer a{color:var(--ink)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>리링크 세팅 시뮬레이터</h1>
+<select class="chs" id="chSel" aria-label="캐릭터 선택"></select>
+<p>엔드리스 라그나로크 기준 · 같은 캐릭터 안에서 세팅끼리 비교하는 추정 모델이에요</p>
+<div class="tabs" role="tablist">
+<button role="tab" aria-selected="true" data-b="A">내 세팅 A</button>
+<button role="tab" aria-selected="false" data-b="B">비교 세팅 B</button>
+</div></div></header>
+
+<main class="wrap">
+<section>
+<div class="hd"><h2 id="heroT">세팅 결과</h2><p id="heroSub"></p></div>
+<div class="bd hero">
+<div>
+<div class="big"><span id="mainNum">0</span><small id="mainLbl">상시딜</small></div>
+<p class="bigcap">추천 세팅을 100으로 놓은 지수예요. 105면 추천 세팅보다 약 5% 센 세팅이라는 뜻이에요.</p>
+<div class="trio" id="trio"></div>
+<div class="stackbar" id="stack"></div>
+<div id="stackLegend" class="note"></div>
+</div>
+<table><thead><tr><th>항목</th><th class="r">값</th></tr></thead><tbody id="sumT"></tbody></table>
+</div>
+</section>
+
+<section>
+<div class="hd"><h2>어떻게 바꾸면 세질까</h2><p>원하는 방향을 고르면 진 한 칸씩 바꿔 보며 가장 효과 큰 교체를 찾아 줘요.</p></div>
+<div class="bd">
+<div class="seg" id="goal" role="group" aria-label="세팅 목표">
+<button data-g="sus">상시딜</button><button data-g="burst">한방딜</button><button data-g="bal">밸런스</button><button data-g="surv">생존</button>
+</div>
+<p class="note" id="goalNote" style="margin:0 0 4px"></p>
+<ol class="adv" id="opt"></ol>
+<h3 class="sub">놓치기 쉬운 것</h3>
+<ol class="adv" id="adv"></ol>
+</div>
+</section>
+
+<section>
+<div class="hd"><h2>진 12칸</h2><p>게임 화면 그대로 1번째 스킬과 2번째 스킬을 넣어요. 진의 분류는 1번째 스킬로 정해져요.</p></div>
+<div class="bd">
+<table class="ed"><thead><tr><th>칸</th><th>1번째 스킬</th><th class="r">Lv</th><th>2번째 스킬</th><th class="r">Lv</th><th>분류</th></tr></thead><tbody id="slots"></tbody></table>
+<div class="row">
+<button class="btn k" id="pre1">추천 불러오기 · 기초 진 5개형</button>
+<button class="btn" id="pre2">추천 불러오기 · 코드형</button>
+<button class="btn t" id="clr">이 세팅 비우기</button>
+<button class="btn t" id="copy">다른 세팅으로 복사</button>
+</div>
+<p class="note">추천 세팅은 게임8(일본·영문)이 소개한 엔드게임 공통 구성에 그 캐릭터의 전용 진을 넣은 예시예요. 전용 진 한국어 이름은 일본어 원문을 옮긴 것이라 게임 표기와 다를 수 있어요.</p>
+</div>
+</section>
+
+<section>
+<div class="hd"><h2>무기 · 소환석 · 한돌</h2><p>진 말고 다른 곳에서 붙는 스킬이에요. 장비 화면의 스킬 레벨을 그대로 적어요.</p></div>
+<div class="bd">
+<table class="ed"><thead><tr><th>출처</th><th>스킬</th><th class="r">Lv</th><th></th></tr></thead><tbody id="extras"></tbody></table>
+<div class="row"><button class="btn" id="addX">줄 추가</button></div>
+</div>
+</section>
+
+<section>
+<div class="hd"><h2>캐릭터 상태와 플레이 방식</h2><p>상태창 숫자와 평소 플레이 습관을 넣으면 조건과 지수가 더 정확해져요.</p></div>
+<div class="bd">
+<div class="grid4">
+<label class="f">최대 HP<input type="number" id="hp" inputmode="numeric" placeholder="비우면 추정"></label>
+<label class="f">공격력<input type="number" id="atk" inputmode="numeric" placeholder="예: 31000"></label>
+<label class="f">크리티컬 확률(%)<input type="number" id="crit" inputmode="numeric" placeholder="예: 100"></label>
+<label class="f">스턴<input type="number" id="stun" inputmode="numeric" placeholder="예: 420"></label>
+</div>
+<div style="margin-top:28px">
+<label class="f">딜 비중 · 기본 공격 <b id="wN">50</b>% · 어빌리티 <b id="wS">50</b>%<input type="range" id="skill" min="0" max="100" step="5"></label>
+<p class="note" style="margin-top:0">캐릭터마다 대략값을 넣어 뒀어요. 주로 쓰는 딜 방식에 맞게 옮기세요. 알파·베타 코드와 공격 종류별 상한이 이 비율로 반영돼요.</p>
+<label class="f" style="margin-top:16px">공통 기본 상한(%) · 캐릭터 강화·마스터 레벨·별 노드<input type="number" id="base" inputmode="numeric" style="width:120px"></label>
+</div>
+<div style="margin-top:24px">
+<label class="chk"><input type="checkbox" id="booster"><span>무기에 진 부스터가 있어요<small>모든 진의 스킬 레벨 +1. 궁극·초월 무기, 풀각성 각성 무기에 붙어요.</small></span></label>
+<label class="chk"><input type="checkbox" id="fateQ"><span>천상무뢰 등급 퀘스트 기준으로 볼게요<small>카오스 이상. 체크하면 천상무뢰 진 효과를 넣어요.</small></span></label>
+<label class="chk"><input type="checkbox" id="lowHP"><span>HP를 낮게 유지하며 싸워요(배수·천성의 연 운용)<small>천성의 연이 켜지고, HP 75% 이상 조건인 천성의 황은 꺼져요.</small></span></label>
+<label class="chk"><input type="checkbox" id="mBasic"><span>마스터 스킬: 기초능력 진 1개당 대미지 상한 +20%를 찍었어요<small>최대 5개. 대부분 캐릭터의 마스터 스킬 EX 노드에 있어요.</small></span></label>
+<label class="chk"><input type="checkbox" id="mAtk"><span>마스터 스킬: 공격 진 1개당 공격력 +10%를 찍었어요<small>최대 5개. 상한에 닿은 공격에는 영향이 적어요.</small></span></label>
+<label class="chk"><input type="checkbox" id="mDef"><span>마스터 스킬: 내구·지원 진 1개당 방어력 +6%를 찍었어요<small>최대 5개. 생존 지수에 반영돼요.</small></span></label>
+</div>
+</div>
+</section>
+
+<section>
+<div class="hd"><h2>스킬 레벨 합계</h2><p>같은 스킬은 레벨이 합쳐지고, 최대 레벨을 넘긴 만큼은 버려져요.</p></div>
+<div class="bd" style="overflow-x:auto"><table class="lv"><thead><tr><th>스킬</th><th>분류</th><th class="r">합계 / 최대</th><th>지금 효과</th><th class="r">판정</th></tr></thead><tbody id="lvT"></tbody></table></div>
+</section>
+
+<section>
+<div class="hd"><h2>A와 B 비교 · 실측 보정</h2><p>허수아비에서 같은 시간 동안 잰 딜을 넣으면 예측과 실제를 맞춰 볼 수 있어요.</p></div>
+<div class="bd">
+<div style="overflow-x:auto"><table><thead><tr><th>항목</th><th class="r">내 세팅 A</th><th class="r">비교 세팅 B</th><th class="r">차이</th></tr></thead><tbody id="cmpT"></tbody></table></div>
+<div class="grid4" style="margin-top:28px">
+<label class="f">A 실측 딜<input type="number" id="mA" inputmode="numeric" placeholder="예: 380000000"></label>
+<label class="f">B 실측 딜<input type="number" id="mB" inputmode="numeric" placeholder="예: 402000000"></label>
+</div>
+<p class="note" id="calib">두 세팅을 같은 조건(같은 허수아비, 같은 시간, 같은 딜 사이클)으로 재서 넣어 주세요.</p>
+</div>
+</section>
+
+<section>
+<div class="hd"><h2>계산 방식</h2><p>무엇을 계산하고, 무엇을 가정했는지예요.</p></div>
+<div class="bd">
+<div class="fig"><svg id="capSvg" viewBox="0 0 900 300" role="img" aria-label="대미지 상한 선이 올라가면 잘리던 대미지가 살아나는 그림">
+<g class="bars" id="bars"></g>
+<g class="capg">
+<rect id="ov" x="0" y="-400" width="900" height="590" fill="var(--bg)" opacity=".78"/>
+<line id="cl" x1="0" x2="900" y1="190" y2="190" stroke="var(--ink)" stroke-width="1.5"/>
+<text id="ct" x="896" y="182" text-anchor="end" font-size="14" fill="var(--ink)">대미지 상한</text>
+</g>
+<line id="bl" x1="0" x2="900" y1="299" y2="299" stroke="var(--ink)"/>
+</svg></div>
+<div class="expl">
+<div><h3>1. 엔드게임 공격은 상한에서 잘려요</h3><p>그래서 공격력·크리티컬처럼 상한 안쪽 대미지를 올리는 진은 지수에 거의 반영되지 않아요.</p></div>
+<div><h3>2. 상한이 오른 만큼 딜이 올라요</h3><p>공통 기본 상한 + 진·무기·마스터 진 개수 보너스로 공격 종류별 상한을 구해 딜 비중대로 섞어요.</p></div>
+<div><h3>3. 상한 밖 배수를 곱해요</h3><p>유리 속성 변환, 추가 대미지·베르세르크·스파르타, 그리고 대미지 UP 버프를 상한 밖에서 곱해요.</p></div>
+</div>
+<ul class="as">
+<li><b>상시딜</b> · 조건부 효과에 유지율을 곱해요. 전용 진 버프 60%, 천성의 황 85%, 오버드라이브 50%, 브레이크 15%.</li>
+<li><b>한방딜</b> · 링크 타임·오버드라이브처럼 모든 조건부 버프가 켜진 순간이에요. 유지율 100%.</li>
+<li><b>생존</b> · 추정 HP × 방어 보너스에 근성·자동 부활·포션·회피·회복 진 점수를 더한 참고값이에요.</li>
+<li><b>추정한 숫자</b> · 추가 대미지 20%, 베르세르크·스파르타 각 10%, 유리 속성 20%는 커뮤니티 정리 기준이고, 대미지 상한 진만 레벨별 실측 수치예요. 다른 진의 중간 레벨은 최대 효과를 레벨 비율로 나눴어요.</li>
+<li><b>못 하는 것</b> · 절대 대미지 숫자, 스킬별 배율, 딜 사이클. 그래서 다른 캐릭터와는 비교하지 않아요. 최종 판정은 실측으로 해 주세요.</li>
+</ul>
+</div>
+</section>
+</main>
+
+<footer><div class="wrap">
+수치 출처: <a href="https://game8.jp/gbf-relink/586843">게임8 진 일람</a> · <a href="https://game8.jp/gbf-relink/588683">게임8 추천 진 구성</a> · <a href="https://game8.co/games/Granblue-Fantasy-Relink/archives/609415">Game8 캐릭터 빌드</a> · <a href="https://arca.live/b/gbfrelink/178558476">아카라이브 대미지 상한 정리</a> · <a href="https://www.gamechosun.co.kr/webzine/article/view.php?no=222869">게임조선 신캐 정리</a>.
+업데이트로 수치가 바뀌었을 수 있어요. 입력한 세팅은 이 브라우저에만 저장돼요.
+</div></footer>
+
+<script>
+{
+const CAT={basic:'기초능력',atk:'공격',def:'내구',sup:'지원',uni:'전용',spc:'특수'};
+// [이름, 분류, 최대Lv, 최대 효과, 모델]
+// 모델: cap:[값, n|s|a(공격 종류), 조건], supp, war, dmg:[값,조건], hp(비율), flat, sv(생존 점수)
+const T={
+hp:['체력','basic',50,'최대 HP +10,000',{flat:10000}],atkp:['공격력','basic',50,'공격력 +2,000',{}],crit:['크리티컬 확률','basic',45,'크리티컬 확률 +50%',{}],stun:['스턴','basic',45,'스턴 +100',{}],
+cap:['대미지 상한','atk',65,'전체 상한 +250%',{}],supp:['추가 대미지 (追撃)','atk',45,'추가 대미지 발동률 100%',{supp:.2}],war:['유리 속성 변환','atk',15,'모든 공격이 유리 속성 (약 1.2배)',{war:.2}],
+bers:['베르세르크','atk',15,'공격력 25,000 이상이면 추격 100%',{supp:.1,need:'atk'}],spar:['스파르타','atk',15,'HP 80,000 이상이면 추격 100%',{supp:.1,need:'hp'}],
+fate:['천상무뢰','atk',15,'천상무뢰 퀘스트: 공격력 +50%, 상한 +50%',{cap:[50,'a','fate'],def:.05}],lumen:['천성의 황','atk',15,'HP 75% 이상: 공격력 +20%, 상한 +70%',{cap:[70,'a','hi']}],terra:['천성의 계','atk',15,'상한 +70%, 최대 HP −30%',{cap:[70,'a','on'],hp:-.3}],
+nox:['천성의 연','atk',15,'HP 25% 이하: 공격력 +30%, 상한 +120%',{cap:[120,'a','low']}],flare:['천성의 염','atk',15,'오버드라이브 적에게 상한 +50%',{cap:[50,'a','od']}],aqua:['천성의 설 (天星の雪)','atk',15,'브레이크 적에게 대미지 +15%',{dmg:[.15,'brk']}],calm:['천성의 凪 (天星の凪)','atk',15,'대미지 +10%, 아군 회복 무효',{dmg:[.1,'on'],sv:-10}],
+stam:['혼신','atk',30,'HP 100%일 때 공격력 +70%',{}],tyr:['폭군','atk',30,'공격력 +50%, 최대 HP −20%',{hp:-.2}],enm:['배수','atk',30,'HP 낮을수록 공격력 최대 +100%',{}],combo:['콤보 보너스','atk',30,'대미지 최대 +100% (상한 안쪽)',{}],
+cdmg:['크리티컬 대미지','atk',30,'크리티컬 대미지 +50%',{}],abil:['어빌리티 대미지','atk',30,'어빌리티 대미지 +100% (상한 안쪽)',{}],link:['연계 공격','atk',30,'링크 어택 +100%, 오의 +50%',{}],weak:['약점 공격','atk',45,'약점·등 뒤 대미지 +70%',{}],glass:['미세한 차이','atk',15,'공격력 +30%, 상한 +30%',{cap:[30,'a','on']}],
+aegis:['수호','def',45,'최대 HP +80%',{hp:.8}],gaegis:['금강','def',15,'최대 HP +80%',{hp:.8}],nerves:['버티기 (ふんばり)','def',15,'움츠러들기 무효 중 받는 대미지 −15%',{sv:6}],dodge:['회피 성능','def',15,'연속 회피 +4회',{sv:6}],flinch:['움츠러들기 무효','def',0,'경직 무시',{sv:8}],
+uplift:['고양','sup',45,'오의 게이지 상승량 +30%',{}],qab:['퀵 어빌리티','sup',45,'어빌리티 쿨타임 −20%',{}],clear:['명경지수','sup',30,'저스트 회피 시 무적 +3초, 쿨타임 −5%',{sv:3}],casc:['맹렬 (怒涛)','sup',20,'타격마다 쿨타임 −2%',{}],
+drain:['HP 흡수','sup',45,'준 대미지의 5% 회복',{sv:6}],regen:['리제네레이션','sup',45,'일정 간격으로 HP 5% 회복',{sv:6}],div:['다이버전스','sup',15,'HP 2% 회복, 약화 해제',{sv:5}],
+alpha:['알파 코드','spc',30,'기본 공격 상한 +40%',{cap:[40,'n','on']}],beta:['베타 코드','spc',30,'어빌리티 상한 +50%',{cap:[50,'s','on']}],gamma:['감마 코드','spc',30,'전체 상한 +30%',{cap:[30,'a','on']}],
+nova:['카타스트로피 노바','spc',35,'최대 HP 20만 이하: 공격력 +70%, 상한 +500%',{cap:[500,'a','nova'],wpn:1}],unb:['언바운드 마스터 (초월 7)','spc',55,'상한 +50%',{cap:[50,'a','on'],wpn:1}],
+potion:['포션 소지 수','spc',15,'포션 소지 수 증가',{sv:10}],guts:['근성','spc',20,'치명타를 HP 1로 버팀',{sv:15}],revive:['자동 부활','spc',20,'쓰러지면 자동 부활',{sv:20}]
+};
+// 캐릭터: [이름, 어빌리티 딜 비중, 전용 진 [키, 한국어, 일본어, 효과, 모델], 각성+키, 투기키]
+const up='up',on='on';
+const C={
+gran:['그랑 / 지타',.5,[['drive','브레이브 드라이브','ブレイブドライブ','Class 상승마다 쿨타임 단축',{}],['aura','브레이브 오라','ブレイブオーラ','Class 상승마다 공격·방어 최대 +20%',{}],['heart','브레이브 하트','ブレイブハート','Class 상승마다 대미지 최대 +10%',{dmg:[.1,up]}],['aw','브레이브 소울+','ブレイブソウル＋','오라 + 드라이브',{}]],'aw','heart'],
+katalina:['카타리나',.4,[['res','수호자의 결의','守護者の決意','아레스 소환 중 추격 10%, 상한 +15%',{cap:[15,'a',up],supp:.1}],['pride','수호자의 긍지','守護者の矜持','아레스 소환 시 쿨타임 −5%',{}],['aw','수호자의 각성+','守護者の覚醒＋','긍지 + 결의',{cap:[15,'a',up],supp:.1}],['wp','수호자의 투기','守護者の戦気','오의 발동 시 파티 강화(45초)',{}]],'aw','wp'],
+rackam:['라캄',.2,[['guide','조타사의 인도','操舵士の導き','□ 공격 4연사',{}],['will','조타사의 고집','操舵士の意地','△ 사거리 +50%, 상한 +25%',{cap:[25,'n',on]}],['aw','조타사의 각성+','操舵士の覚醒＋','고집 + 인도',{cap:[25,'n',on]}],['wp','조타수의 투기','操舵手の戦気','리드믹 트리거 3회 성공 시 대미지 +20%(15초)',{dmg:[.2,up]}]],'aw','wp'],
+io:['이오',.3,[['wish','마도사의 소원','魔導士の願い','△ 차지 시간 −30%',{}],['wit','마도사의 기지','魔導士の機転','고속 영창 △ 상한 +50%',{cap:[50,'n',up]}],['aw','마도사의 각성+','魔導士の覚醒＋','기지 + 소원',{cap:[50,'n',up]}],['wp','마도사의 투기','魔導士の戦気','마력의 소용돌이 최대 △ 차지 후 +15%(15초)',{dmg:[.15,up]}]],'aw','wp'],
+eugen:['오이겐',.3,[['wis','노병의 지혜','老兵の知恵','△ 대미지 +100% (상한 안쪽)',{}],['eye','노병의 일척안','老兵の一隻眼','조준 모드 □ 간격 −20%',{}],['aw','노병의 각성+','老兵の覚醒＋','일척안 + 지혜',{}],['wp','노병의 투기','老兵の戦気','차지 공격·수류탄 대미지 +25%',{dmg:[.25,up]}]],'aw','wp'],
+rosetta:['로제타',.5,[['early','장미의 조기개화','薔薇の早咲き','장미 공격 간격 −30%',{}],['bloom','장미의 요란','薔薇の繚乱','장미 강화 공·방 +10%, 재생 +2%',{sv:3}],['aw','장미의 각성+','薔薇の覚醒＋','요란 + 조기개화',{sv:3}],['wp','장미의 투기','薔薇の戦気','장미 게이지 감소 +200%, 자동 공격 +100%',{}]],'aw','wp'],
+charlotta:['샤를로테',.4,[['light','성기사의 검광','聖騎士の剣光','노블 스탠스 □ 1회당 쿨타임 −0.5%',{}],['might','성기사의 위풍','聖騎士の威風','타이밍 △로 무적 5초, 공격력 +30%',{sv:4}],['aw','성기사의 각성+','聖騎士の覚醒＋','위풍 + 검광',{sv:4}],['wp','성기사의 투기','聖騎士の戦気','노블 스탠스 중 대미지 +10%',{dmg:[.1,up]}]],'aw','wp'],
+ghanda:['간다고자',.3,[['spirit','고금무쌍의 기풍','古今無双の気風','△ 크리티컬 확률 = 유파 Lv×10%',{}],['skill','고금무쌍의 솜씨','古今無双の腕達者','△ 상한 +50%',{cap:[50,'n',on]}],['aw','고금무쌍의 각성+','古今無双の覚醒＋','솜씨 + 기풍',{cap:[50,'n',on]}],['wp','고금무쌍의 투기','古今無双の戦気','차지 +100%, 정권 대미지 +100%',{}]],'aw','wp'],
+ferry:['페리',.2,[['bond','유환의 유대','幽幻の絆','펫 대미지 +30%, 공·방 DOWN 부여',{}],['call','유환의 호응','幽幻の呼応','펫 1마리당 △ 상한 +15%',{cap:[45,'n',up]}],['aw','유환의 각성+','幽幻の覚醒＋','호응 + 유대',{cap:[45,'n',up]}],['wp','유환의 투기','幽幻の戦気','펫 전원 명중 시 +15%(15초)',{dmg:[.15,up]}]],'aw','wp'],
+narmaya:['나루메아',.3,[['dream','참희의 몽환','斬姫の夢幻','나비 +1',{}],['art','참희의 무예','斬姫の武芸','50% 확률로 나비 소모 없음',{}],['aw','참희의 각성+','斬姫の覚醒＋','무예 + 몽환',{}],['wp','참희의 투기','斬姫の戦気','저스트 전환 시 +15%, 추격 10%',{dmg:[.15,up],supp:.1}]],'aw','wp'],
+lancelot:['랜슬롯',.5,[['oath','백룡의 맹세','白竜の誓い','△ 대미지 +50% (상한 안쪽)',{}],['pride','백룡의 긍지','白竜の誇り','계속 맞히면 대미지 최대 +50%',{dmg:[.5,up]}],['aw','백룡의 각성+','白竜の覚醒＋','긍지 + 맹세',{dmg:[.5,up]}],['wp','백룡의 투기','白竜の戦気','콤보 피니시·저스트 회피 시 +10%(30초)',{dmg:[.1,up]}]],'aw','wp'],
+vane:['바안',.3,[['creed','용사의 신념','勇士の信念','콤보 피니시 후 받는 대미지 −20%',{sv:5}],['guts','용사의 근성','勇士の根性','콤보 피니시 시 쿨타임 −3%',{}],['aw','용사의 각성+','勇士の覚醒＋','근성 + 신념',{sv:5}],['wp','용사의 투기','勇士の戦気','△ 대미지 +30%, 비트 게이지 +12.5%',{}]],'aw','wp'],
+percival:['퍼시벌',.2,[['march','왕자의 행진','王者の行進','△ 차지 중 이동 +20%, 상한 +50%',{cap:[50,'n',on]}],['heart','왕자의 일심','王者の一心','차지 패리 성공 시 HP 회복, 공격력 +30%',{sv:3}],['aw','왕자의 각성+','王者の覚醒＋','일심 + 행진',{cap:[50,'n',on],sv:3}],['wp','왕자의 투기','王者の戦気','단축 차지 성공 시 대미지 +30%, 추격 10%',{dmg:[.3,up],supp:.1}]],'aw','wp'],
+siegfried:['지크프리트',.2,[['fury','용살자의 맹위','竜殺しの猛威','저스트 콤비네이션 시 방어 +20%, 경직 무시',{sv:5}],['wit','용살자의 재각','竜殺しの才覚','콤보 완주 시 쿨타임 −3%',{}],['aw','용살자의 각성+','竜殺しの覚醒＋','재각 + 맹위',{sv:5}],['wp','용살자의 투기','竜殺しの戦気','방어 −50%, 저스트 공격 대미지 +40%',{dmg:[.4,up],sv:-8}]],'aw','wp'],
+cagliostro:['카리오스트로',.4,[['plot','극치의 계략','極致の計略','최대 차지 △ 명중 시 방어 DOWN 30%',{}],['truth','극치의 진리','極致の真理','콤보 피니시 시 쿨타임 −3%',{}],['aw','극치의 각성+','極致の覚醒＋','진리 + 계략',{}],['wp','극치의 투기','極致の戦気','콤보 피니시로 +10%, 다른 피니시로 +15%',{dmg:[.15,up]}]],'aw','wp'],
+yodarha:['요다라하',.3,[['blade','변환자재의 쾌도','変幻自在の快刀','콤보 피니시 시 공격력 +30%',{}],['sword','변환자재의 요검사','変幻自在の妖剣士','75% 확률로 막 소모 없음',{}],['aw','변환자재의 각성+','変幻自在の覚醒＋','요검사 + 쾌도',{}],['wp','변환자재의 투기','変幻自在の戦気','콤보 단축 최단 시 대미지 +30%',{dmg:[.3,up]}]],'aw','wp'],
+zeta:['제타',.3,[['flame','진홍의 기염','真紅の気焔','아르베스 페르마레 효과 +25%',{}],['dance','진홍의 상무','真紅の翔舞','공중 □ 콤보 입력 유예 연장',{}],['aw','진홍의 각성+','真紅の覚醒＋','상무 + 기염',{}],['wp','진홍의 투기','真紅の戦気','카운터 성공 시 대미지 +15%, 크리 100%',{dmg:[.15,up]}]],'aw','wp'],
+vaseraga:['바자라가',.2,[['edge','명암의 강인','冥闇の剛刃','그로우노스 게이지 유지 +100%',{}],['calm','명암의 자약','冥闇の自若','△ 차지 명중 시 쿨타임 감소',{}],['aw','명암의 각성+','冥闇の覚醒＋','자약 + 강인',{}],['wp','명암의 투기','冥闇の戦気','HP 30% 소모, 대미지 +30%(45초)',{dmg:[.3,up]}]],'aw','wp'],
+id:['이드',.3,[['claw','얼터너티브 클로','オルタナティブクロウ','△ 얼터너티브 게이지 +25%',{}],['breaker','얼터너티브 브레이커','オルタナティブブレイカー','신위일체 중 상한 +30%, 경직 무시',{cap:[30,'a',up]}],['aw','얼터너티브 소울+','オルタナティブソウル＋','브레이커 + 클로',{cap:[30,'a',up]}],['wp','얼터너티브 하트','オルタナティブハート','게이지 감소 +200%, 대미지 강화',{}]],'aw','wp'],
+sandalphon:['산달폰',.3,[['wp','천사장의 투기','天司長の戦気','극채색 날개 중 대미지 +25%',{dmg:[.25,up]}],['grace','천사장의 풍아','天司長の風雅','날개 종료 후 HP 50% 회복, 방어 +20%',{sv:5}],['awe','천사장의 영위','天司長の霊威','저스트 공격 상한 +20%',{cap:[20,'a',up]}],['aw','천사장의 각성+','天司長の覚醒＋','영위 + 풍아',{cap:[20,'a',up],sv:5}],['ain','아인','アイン','최대 HP 45,000 제한, 공격력 +50%, 상한 +100%',{cap:[100,'a','lim']}]],'aw','wp'],
+seofon:['시스',.3,[['ki','검성의 연기','剣聖の練気','검신 소환 중 검광 Lv 상승 +12.5%',{}],['blade','검성의 섬인','剣聖の閃刃','검신 소환 중 공격력 +30%, 상한 +15%',{cap:[15,'a',up]}],['aw','검성의 각성+','剣聖の覚醒＋','섬인 + 연기',{cap:[15,'a',up]}],['wp','검성의 투기','剣聖の戦気','연계 피니시 시 +20%, 경직·약화 무효',{dmg:[.2,up],sv:4}],['star','끝의 칠성','涯ての七星','최대 HP 45,000 제한, 공격력 +50%, 상한 +100%',{cap:[100,'a','lim']}]],'aw','wp'],
+tweyen:['츠바이',.2,[['wp','마안의 투기','魔眼の戦気','차지 −20%, 대미지 +20%, 스턴 +30%',{dmg:[.2,up]}],['fly','마안의 늠상','魔眼の凛翔','연사 +10%, 이동 +15%',{}],['arrows','마안의 만전','魔眼の万箭','마안 최대 멀티록 전탄 명중 시 +10%(30초)',{dmg:[.1,up]}],['aw','마안의 각성+','魔眼の覚醒＋','만전 + 늠상',{dmg:[.1,up]}],['kings','끝의 이왕','涯ての二王','최대 HP 45,000 제한, 공격력 +50%, 상한 +100%',{cap:[100,'a','lim']}]],'aw','wp'],
+beatrix:['베아트릭스',.4,[['flash','군청의 검섬','群青の剣閃','인과 먹기 중 쿨타임 −20%',{}],['adv','군청의 역경','群青の逆境','HP가 낮을수록 상한 최대 +30%',{cap:[30,'a','low']}],['aw','군청의 각성+','群青の覚醒＋','역경 + 검섬',{cap:[30,'a','low']}],['wp','군청의 투기','群青の戦気','대미지 +20%, 추격 +10%, 받는 대미지 +50%',{dmg:[.2,on],supp:.1,sv:-10}]],'aw','wp'],
+eustace:['유스테스',.3,[['load','뇌랑의 장탄','雷狼の装弾','샷 IV 후 저스트 리로드로 강화',{}],['eye','뇌랑의 혜안','雷狼の慧眼','샷 II·III·IV 상한 +10·15·20%',{cap:[15,'n',on]}],['aw','뇌랑의 각성+','雷狼の覚醒＋','혜안 + 장탄',{cap:[15,'n',on]}],['wp','뇌랑의 투기','雷狼の戦気','샷 III·IV 대미지 +15%',{dmg:[.15,up]}]],'aw','wp'],
+gallanza:['가란차',.3,[['top','낭왕의 대팽이','狼王の大独楽','대풍차 히트 +1, 방어 +20%',{sv:4}],['rage','낭왕의 격정','狼王の激情','대풍차 회전 +5',{}],['aw','낭왕의 각성+','狼王の覚醒＋','대팽이 + 격정',{sv:4}],['wp','낭왕의 투기','狼王の戦気','개산아 상태 중 대미지 +20%',{dmg:[.2,up]}]],'aw','wp'],
+maglielle:['마기라흐리라',.4,[['rondo','인희의 윤무','刃姫の輪舞','상한 +10%, 저스트 추격 시 게이지 +20%',{cap:[10,'a',on]}],['ser','인희의 소야곡','刃姫の小夜曲','강화 마검 X 공격 시 쿨타임 −10%',{}],['aw','인희의 각성+','刃姫の覚醒＋','윤무 + 소야곡',{cap:[10,'a',on]}],['wp','인희의 투기','刃姫の戦気','백중의 연인 발동 시 +15%(30초)',{dmg:[.15,up]}]],'aw','wp'],
+fraux:['프라우',.6,[['grace','전세의 은총','転世の恩寵','스탠스 전환 공격 후 게이지 상승량 +20%',{}],['vigor','전세의 약동','転世の躍動','콤보 피니시 후 전환 공격 시 상한 +20%',{cap:[20,'a',up]}],['aw','전세의 각성+','転世の覚醒＋','은총 + 약동',{cap:[20,'a',up]}],['wp','전세의 투기','転世の戦気','스트렝스 게인즈 추가 발동 시 대미지 +20%(30초)',{dmg:[.2,up]}]],'aw','wp'],
+fediel:['페디엘',.6,[['curse','흑의 주인','黒の呪印','스톰프 명중마다 누적 방어 DOWN 10%',{}],['leap','흑의 일약','黒の一躍','도약 차지 −20%, 명중 시 상한 +20%(20초)',{cap:[20,'a',up]}],['aw','흑의 각성+','黒の覚醒＋','일약 + 주인',{cap:[20,'a',up]}],['wp','흑의 투기','黒の戦気','미아즈마 핸즈 후 피니시로 +20%(20초)',{dmg:[.2,up]}]],'aw','wp']
+};
+const CH_ORDER=Object.keys(C);
+let ch='fraux';
+const TT=k=>{if(T[k])return T[k];if(k&&k.startsWith('u:')){const u=C[ch][2].find(x=>'u:'+x[0]===k);if(u)return[u[1],'uni',15,u[3],u[4],u[2]]}return null};
+const ORDER=['basic','atk','def','sup','uni','spc'];
+const opts=(sel,sl)=>'<option value="">—</option>'+ORDER.map(c=>'<optgroup label="'+CAT[c]+'">'+(c==='uni'?C[ch][2].map(u=>'<option value="u:'+u[0]+'"'+('u:'+u[0]===sel?' selected':'')+'>'+u[1]+' · '+u[2]+'</option>').join(''):Object.keys(T).filter(k=>T[k][1]===c&&!(sl&&T[k][4].wpn&&k!==sel)).map(k=>'<option value="'+k+'"'+(k===sel?' selected':'')+'>'+T[k][0]+'</option>').join(''))+'</optgroup>').join('');
+const capCurve=L=>{L=Math.min(L,65);if(L<=0)return 0;if(L<=30)return 3*L;if(L<=50)return 90+4*(L-30);if(L<=60)return 170+5*(L-50);return 220+6*(L-60)};
+const fateCurve=L=>{L=Math.min(L,15);if(L<=0)return 0;const p=[[1,10],[5,30],[10,40],[15,50]];for(let i=1;i<p.length;i++)if(L<=p[i][0]){const[a,b]=p[i-1],[c,d]=p[i];return b+(d-b)*(L-a)/(c-a)}return 50};
+const ratio=(k,L)=>{const t=TT(k);return t&&t[2]?Math.min(L,t[2])/t[2]:(L>0?1:0)};
+const fmt=n=>Math.round(n).toLocaleString('ko-KR');
+const f1=n=>(Math.round(n*10)/10).toLocaleString('ko-KR');
+const S=(m,ml,s,sl)=>({m,ml,s,sl});
+const defO=()=>({booster:false,fateQ:false,lowHP:false,mBasic:false,mAtk:false,mDef:false,skill:Math.round(C[ch][1]*100),base:760});
+const blank=()=>({slots:Array.from({length:12},()=>S('',15,'',15)),extras:[{src:'무기',t:'',l:0}],stats:{hp:'',atk:'',crit:'',stun:''},o:defO()});
+const PRE={
+p1:()=>{const c=C[ch];return{slots:[S('hp',15,'cap',15),S('hp',15,'cap',15),S('stun',15,'fate',15),S('stun',15,'uplift',15),S('stun',15,'guts',15),S('u:'+c[4],15,'',0),S('u:'+c[3],15,'',0),S('cap',15,'supp',15),S('lumen',15,'supp',15),S('war',15,'supp',15),S('gaegis',15,'spar',15),S('qab',15,'terra',15)],
+extras:[{src:'무기',t:'nova',l:35},{src:'무기',t:'cap',l:15},{src:'소환석',t:'bers',l:15}],stats:{hp:185000,atk:'',crit:'',stun:''},o:Object.assign(defO(),{booster:true,fateQ:true,mBasic:true,mAtk:true,mDef:true})}},
+p2:()=>{const c=C[ch],code=c[1]>=.4?'beta':'alpha';return{slots:[S(code,15,'cap',15),S(code,15,'cap',15),S('gamma',15,'cap',15),S('gamma',15,'cap',15),S('u:'+c[3],15,'',0),S('war',15,'supp',15),S('bers',15,'supp',15),S('lumen',15,'supp',15),S('hp',15,'potion',15),S('stun',15,'uplift',15),S('gaegis',15,'guts',15),S('qab',15,'revive',15)],
+extras:[{src:'무기',t:'cap',l:15}],stats:{hp:150000,atk:'',crit:'',stun:''},o:defO()}}
+};
+let DB={};
+let goal='sus';
+try{const s=JSON.parse(localStorage.getItem('relink-sim-v2')||'null');if(s&&s.DB){DB=s.DB;ch=C[s.ch]?s.ch:ch;goal=s.goal||goal}}catch(e){}
+const save=()=>{try{localStorage.setItem('relink-sim-v2',JSON.stringify({DB,ch,goal}))}catch(e){}};
+const ensure=()=>{if(!DB[ch])DB[ch]={A:blank(),B:PRE.p1(),cur:'A',mA:'',mB:''};return DB[ch]};
+const B=()=>{const d=ensure();return d[d.cur]};
+const clone=o=>JSON.parse(JSON.stringify(o));
+
+function levels(b){
+ const lv={},base={},cnt={basic:0,atk:0,def:0,sup:0,uni:0,spc:0};const bo=b.o.booster?1:0;
+ const add=(k,l,boost)=>{const t=TT(k);if(!t)return;l=+l||0;base[k]=(base[k]||0)+l;lv[k]=(lv[k]||0)+l+(boost?bo:0)};
+ b.slots.forEach(s=>{const t=TT(s.m);if(t){cnt[t[1]]++;add(s.m,s.ml,1)}if(s.s)add(s.s,s.sl,1)});
+ b.extras.forEach(x=>add(x.t,x.l,0));
+ return{lv,base,cnt};
+}
+const hpMods=lv=>{let flat=0,pct=0;for(const k in lv){const m=TT(k)[4];if(m.flat)flat+=m.flat*ratio(k,lv[k]);if(m.hp)pct+=m.hp*ratio(k,lv[k])}return{flat,pct}};
+function evalB(b,coreHP){
+ const{lv,base,cnt}=levels(b),L=k=>lv[k]||0,o=b.o;
+ const hm=hpMods(lv);let hp;
+ if(coreHP!=null)hp=(coreHP+hm.flat)*(1+hm.pct);else if(+b.stats.hp)hp=+b.stats.hp;else hp=(115000+hm.flat)*(1+hm.pct);
+ const core=hp/(1+hm.pct)-hm.flat;
+ const atk=+b.stats.atk||0,w=(o.skill??50)/100;
+ const U={sus:{up:.6,hi:o.lowHP?0:.85,low:o.lowHP?.7:0,od:.5,brk:.15},burst:{up:1,hi:o.lowHP?0:1,low:o.lowHP?1:0,od:1,brk:1}};
+ const res={},parts=[];
+ for(const mode of['sus','burst']){
+  const u=U[mode];let a=capCurve(L('cap')),n=0,s=0,supp=0,dmg=0,war=0;
+  if(o.mBasic)a+=20*Math.min(cnt.basic,5);
+  for(const k in lv){const t=TT(k),m=t[4],r=ratio(k,lv[k]);if(!r)continue;
+   if(m.cap){const[v,typ,cond]=m.cap;let f=1;
+    if(cond==='fate')f=o.fateQ?1:0;else if(cond==='nova')f=hp<=200000?1:0;else if(cond==='lim')f=hp<=45000?1:0;else if(cond!=='on')f=u[cond]??1;
+    const val=(k==='fate'?fateCurve(lv[k]):v*r)*f;
+    if(typ==='n')n+=val;else if(typ==='s')s+=val;else a+=val;
+    if(mode==='sus'&&val>0)parts.push({n:t[0],v:val,typ})}
+   if(m.supp){let f=1;if(m.need==='atk'&&atk&&atk<25000)f=atk/25000;if(m.need==='hp'&&hp<80000)f=hp/80000;supp+=m.supp*r*f}
+   if(m.war)war+=m.war*r;
+   if(m.dmg){const[v,cond]=m.dmg;dmg+=v*r*(cond==='on'?1:(u[cond]??1))}
+  }
+  const base0=+o.base||0;
+  const capN=base0+a+n,capS=base0+a+s;
+  res[mode]=((1-w)*(100+capN)+w*(100+capS))*(1+supp)*(1+war)*(1+dmg);
+  res[mode+'Cap']=a;res[mode+'N']=n;res[mode+'S']=s;res[mode+'Supp']=supp;res[mode+'War']=war;res[mode+'Dmg']=dmg;
+ }
+ let def=0;if(o.mDef)def+=.06*Math.min(cnt.def+cnt.sup,5);if(L('fate')&&o.fateQ)def+=.05*ratio('fate',L('fate'));
+ let sv=0;for(const k in lv){const m=TT(k)[4];if(m.sv)sv+=m.sv*ratio(k,lv[k])}
+ res.surv=hp/1000*(1+def)+sv;
+ let waste=0;const rows=Object.keys(lv).filter(k=>lv[k]>0).map(k=>{const mx=TT(k)[2],wv=mx?Math.max(0,(base[k]||0)-mx):0;waste+=wv;return{k,l:lv[k],mx,w:wv}});
+ return Object.assign(res,{lv,cnt,L,hp,core,atk,rows,waste,parts,def});
+}
+let refCache={};
+const ref=()=>{if(!refCache[ch])refCache[ch]=evalB(PRE.p1());return refCache[ch]};
+const idx=(r,k)=>k==='surv'?r.surv/ref().surv*100:r[k]/ref()[k]*100;
+const W={sus:{sus:1},burst:{burst:1},bal:{sus:.5,burst:.2,surv:.3},surv:{surv:.7,sus:.3}};
+const GN={sus:'상시딜',burst:'한방딜',bal:'밸런스',surv:'생존'};
+const score=(r,g)=>{let s=0;for(const k in W[g])s+=W[g][k]*idx(r,k);return s};
+
+function optimize(b,r0){
+ const s0=score(r0,goal),core=r0.core,out=[];
+ const cands=Object.keys(T).filter(k=>TT(k)[2]!==0&&!T[k][4].wpn).concat(C[ch][2].map(u=>'u:'+u[0]));
+ const has=k=>b.slots.some(s=>s.m===k||s.s===k);
+ b.slots.forEach((sl,i)=>{
+  for(const f of['m','s']){const cur=sl[f];if(f==='s'&&sl.m&&sl.m.startsWith('u:'))continue;
+   for(const c of cands){if(c===cur)continue;if(c.startsWith('u:')&&(f==='s'||has(c)))continue;
+    const nb=clone(b);nb.slots[i][f]=c;if(f==='m'&&!cur)nb.slots[i].ml=15;if(f==='s'&&!cur)nb.slots[i].sl=15;
+    const r=evalB(nb,core),d=score(r,goal)/s0*100-100;
+    if(d>0.05)out.push({i,f,from:cur,to:c,d,r})}}});
+ const seen=new Set(),seenS=new Set();return out.sort((x,y)=>y.d-x.d).filter(x=>{const k=x.i+x.f;if(seen.has(x.to)||seenS.has(k))return false;seen.add(x.to);seenS.add(k);return true}).slice(0,6);
+}
+
+function advice(b,r){
+ const a=[],L=r.L,c=C[ch];const A=(t,p,g,w)=>a.push({b:t,p,g,w});
+ if(!b.slots.some(s=>s.m)){A('진 칸이 비어 있어요','게임의 진 화면을 보고 12칸을 채우거나, 추천 세팅을 먼저 불러와 보세요.','',0);return a}
+ if(L('nova')&&r.hp>200000)A('HP가 '+fmt(r.hp)+'라서 카타스트로피 노바가 꺼져 있어요','수호·금강·체력 진을 줄여 HP를 20만 이하로 맞추세요. 가장 큰 손해예요.','상한 +500%',1);
+ if(L('nova')&&!+b.stats.hp)A('최대 HP를 입력해 주세요','지금은 HP를 추정('+fmt(r.hp)+')해서 계산 중이에요. 카타스트로피 노바는 HP 20만 이하에서만 켜져요.','',0);
+ const lim=c[2].find(u=>u[4].cap&&u[4].cap[2]==='lim');if(lim&&L('u:'+lim[0])&&r.hp>45000)A(lim[1]+'이 꺼져 있어요','최대 HP 45,000 이하에서만 상한 +100%가 켜져요.','',1);
+ const capL=L('cap');if(capL<65)A('대미지 상한 진이 Lv '+capL+'예요','Lv 65까지 '+(65-capL)+'레벨 남았어요. 2번째 스킬로 붙여도 레벨이 합쳐져요.','상한 +'+fmt(250-capCurve(capL))+'%',0);
+ if(b.o.mBasic&&r.cnt.basic<5)A('기초능력 진이 '+r.cnt.basic+'개예요','1번째 스킬이 체력·스턴·공격력·크리티컬 확률인 진을 5개까지 끼우면 1개당 상한 +20%.','상한 +'+(5-r.cnt.basic)*20+'%',0);
+ if(!L('war'))A('유리 속성 변환이 없어요','상한과 따로 대미지가 약 1.2배 늘어요.','약 ×1.2',0);
+ const sp=L('supp');if(sp<45)A('추가 대미지(追撃)가 Lv '+sp+'예요','Lv 45가 되어야 발동률 100%. 상한 밖에서 더해지는 대미지예요.',(45-sp)+'레벨 부족',0);
+ if(L('bers')&&r.atk&&r.atk<25000)A('공격력이 '+fmt(r.atk)+'라서 베르세르크가 100%가 아니에요','공격력 25,000 이상이어야 해요.','',1);
+ if(L('spar')&&r.hp<80000)A('HP가 8만 미만이라 스파르타가 100%가 아니에요','HP 80,000 이상이어야 해요.','',1);
+ if(!c[2].some(u=>L('u:'+u[0])))A(c[0]+' 전용 진이 없어요',c[2].find(u=>u[0]===c[4])[1]+'과 '+c[2].find(u=>u[0]===c[3])[1]+'를 우선으로 끼우세요.','',0);
+ if(L('atkp')>0||L('combo')>0||L('abil')>0||L('cdmg')>0)A('상한 안쪽 대미지 진이 있어요','공격력·콤보 보너스·어빌리티 대미지·크리티컬 대미지는 상한에 닿으면 효과가 거의 없어요. 상한에 못 닿는 초반이라면 괜찮아요.','',0);
+ r.rows.filter(x=>x.w>0).forEach(x=>A(TT(x.k)[0]+' '+x.w+'레벨이 버려지고 있어요','최대 Lv '+x.mx+'을 넘었어요. 넘친 진 하나를 다른 스킬로 바꾸세요.','',1));
+ if(!L('potion')&&!L('guts')&&!L('revive'))A('생존용 진이 하나도 없어요','처음 도전하는 보스면 근성·자동 부활·포션 소지 수 중 하나를 챙기세요.','',0);
+ return a.sort((x,y)=>y.w-x.w);
+}
+
+const $=id=>document.getElementById(id);
+function renderEditor(){
+ const d=ensure(),b=B();
+ $('chSel').value=ch;
+ $('slots').innerHTML=b.slots.map((s,i)=>'<tr><td class="n">'+(i+1)+'</td><td><select data-i="'+i+'" data-f="m" aria-label="'+(i+1)+'번 1번째 스킬">'+opts(s.m,1)+'</select></td><td class="r"><input type="number" min="0" max="30" data-i="'+i+'" data-f="ml" value="'+s.ml+'" aria-label="레벨"></td><td class="sub"><select data-i="'+i+'" data-f="s" aria-label="'+(i+1)+'번 2번째 스킬">'+opts(s.s,1)+'</select></td><td class="r"><input type="number" min="0" max="30" data-i="'+i+'" data-f="sl" value="'+s.sl+'" aria-label="레벨"></td><td class="cat" id="cat'+i+'"></td></tr>').join('');
+ $('extras').innerHTML=b.extras.map((x,i)=>'<tr><td><select data-x="'+i+'" data-f="src" aria-label="출처">'+['무기','소환석','한돌','기타'].map(v=>'<option'+(v===x.src?' selected':'')+'>'+v+'</option>').join('')+'</select></td><td><select data-x="'+i+'" data-f="t" aria-label="스킬">'+opts(x.t)+'</select></td><td class="r"><input type="number" min="0" max="65" data-x="'+i+'" data-f="l" value="'+x.l+'" aria-label="레벨"></td><td class="r"><button class="btn t" data-del="'+i+'">삭제</button></td></tr>').join('');
+ ['hp','atk','crit','stun'].forEach(k=>$(k).value=b.stats[k]);
+ ['booster','fateQ','lowHP','mBasic','mAtk','mDef'].forEach(k=>$(k).checked=!!b.o[k]);
+ $('skill').value=b.o.skill??50;$('base').value=b.o.base??760;
+ $('mA').value=d.mA||'';$('mB').value=d.mB||'';
+ document.querySelectorAll('.tabs button').forEach(t=>t.setAttribute('aria-selected',t.dataset.b===d.cur));
+ document.querySelectorAll('#goal button').forEach(t=>t.setAttribute('aria-pressed',t.dataset.g===goal));
+}
+let shown=100,anim;
+function roll(to){cancelAnimationFrame(anim);const from=shown,t0=performance.now(),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const step=t=>{const p=reduce?1:Math.min(1,(t-t0)/450),e=1-Math.pow(1-p,3),v=from+(to-from)*e;$('mainNum').textContent=f1(v);if(p<1)anim=requestAnimationFrame(step);else shown=to};anim=requestAnimationFrame(step)}
+function render(){
+ const d=ensure(),b=B(),r=evalB(b),c=C[ch];
+ b.slots.forEach((s,i)=>{const el=$('cat'+i),t=TT(s.m);if(el){el.textContent=t?CAT[t[1]]:'';el.className='cat'+(t&&t[1]==='basic'?' basic':'')}});
+ $('wN').textContent=100-(b.o.skill??50);$('wS').textContent=b.o.skill??50;
+ $('heroT').textContent=c[0]+' 세팅 결과';
+ $('heroSub').textContent='지금 편집 중: '+(d.cur==='A'?'내 세팅 A':'비교 세팅 B')+' · 목표 '+GN[goal];
+ const ix={sus:idx(r,'sus'),burst:idx(r,'burst'),surv:idx(r,'surv')};
+ roll(goal==='bal'?score(r,'bal'):(ix[goal]??ix.sus));$('mainLbl').textContent=GN[goal]+' 지수';
+ $('trio').innerHTML=[['sus','상시딜'],['burst','한방딜'],['surv','생존']].map(([k,n])=>'<div class="'+(goal===k?'on':'')+'"><b>'+f1(ix[k])+'</b>'+n+'</div>').join('');
+ const ps=r.parts;const tot=ps.reduce((a,p)=>a+p.v,0)+(capCurve(r.L('cap')))+(b.o.mBasic?20*Math.min(r.cnt.basic,5):0);
+ const segs=[{n:'대미지 상한 진',v:capCurve(r.L('cap'))},...(b.o.mBasic&&r.cnt.basic?[{n:'기초 진 '+Math.min(r.cnt.basic,5)+'개',v:20*Math.min(r.cnt.basic,5)}]:[]),...ps.map(p=>({n:p.n+(p.typ==='n'?'(기본 공격)':p.typ==='s'?'(어빌리티)':''),v:p.v}))].filter(x=>x.v>0);
+ $('stack').innerHTML=segs.map((p,i)=>'<i class="'+(i===0?'k':'')+'" style="width:'+(tot?p.v/tot*100:0)+'%" title="'+p.n+'"></i>').join('');
+ $('stackLegend').textContent=segs.length?'진·무기로 늘린 상한 +'+fmt(tot)+'% (상시 기준) · '+segs.map(p=>p.n+' '+fmt(p.v)+'%').join(' · '):'아직 상한을 올리는 스킬이 없어요.';
+ $('sumT').innerHTML=[
+  ['추정 최대 HP',(+b.stats.hp?'':'<span class="off">추정 </span>')+fmt(r.hp)],
+  ['상한 밖 배수 · 유리 속성',' ×'+(1+r.susWar).toFixed(2)],
+  ['상한 밖 배수 · 추격 합계',' ×'+(1+r.susSupp).toFixed(2)],
+  ['대미지 UP 버프 (상시 / 한방)','+'+fmt(r.susDmg*100)+'% / +'+fmt(r.burstDmg*100)+'%'],
+  ['기초 · 공격 · 내구 · 지원 · 전용 · 특수',r.cnt.basic+' · '+r.cnt.atk+' · '+r.cnt.def+' · '+r.cnt.sup+' · '+r.cnt.uni+' · '+r.cnt.spc],
+  ['버려지는 스킬 레벨',r.waste?'<span class="warn">'+r.waste+'</span>':'0'],
+  ['마스터 공격 진 보너스',b.o.mAtk?'공격력 +'+10*Math.min(r.cnt.atk,5)+'%':'<span class="off">미체크</span>'],
+  ['방어 보너스',r.def?'+'+fmt(r.def*100)+'%':'<span class="off">0</span>']
+ ].map(x=>'<tr><td>'+x[0]+'</td><td class="r">'+x[1]+'</td></tr>').join('');
+ $('goalNote').textContent={sus:'평소 유지되는 효과 기준으로 가장 많이 오르는 교체예요.',burst:'링크 타임·오버드라이브처럼 버프가 다 켜진 순간 기준이에요.',bal:'상시딜 50%, 한방딜 20%, 생존 30%로 섞은 점수 기준이에요.',surv:'생존 70%, 상시딜 30%로 섞은 점수 기준이에요.'}[goal];
+ const op=optimize(b,r);
+ $('opt').innerHTML=op.length?op.map((x,j)=>{const fr=x.from?TT(x.from)[0]:'빈칸',to=TT(x.to)[0];return'<li><div><b>'+(x.i+1)+'번 칸 '+(x.f==='m'?'1번째':'2번째')+' 스킬 · '+fr+' → '+to+'</b><p>바꾸면 상시딜 '+f1(idx(x.r,'sus'))+' · 한방딜 '+f1(idx(x.r,'burst'))+' · 생존 '+f1(idx(x.r,'surv'))+'</p><button class="btn apply" data-ap="'+j+'">이대로 바꾸기</button></div><span class="g">'+GN[goal]+' +'+f1(x.d)+'%</span></li>'}).join(''):'<li><div><b>한 칸만 바꿔서 더 좋아지는 교체가 없어요</b><p>이 목표 기준으로는 지금 세팅이 최적에 가까워요. 다른 목표도 눌러 보세요.</p></div><span></span></li>';
+ window.__op=op;
+ const ad=advice(b,r);
+ $('adv').innerHTML=ad.length?ad.map(x=>'<li><div><b'+(x.w?' class="warn"':'')+'>'+x.b+'</b><p>'+x.p+'</p></div><span class="g">'+x.g+'</span></li>').join(''):'<li><div><b>큰 구멍은 없어요</b><p>2번째 스킬을 다듬는 단계예요.</p></div><span></span></li>';
+ const ord=k=>ORDER.indexOf(TT(k)[1]);
+ $('lvT').innerHTML=r.rows.sort((x,y)=>ord(x.k)-ord(y.k)||y.l-x.l).map(x=>{const t=TT(x.k),mx=x.mx;let eff=t[3],j;
+  if(x.k==='cap')eff='전체 상한 +'+capCurve(x.l)+'%';
+  if(!mx)j='—';else if(x.w>0)j='<span class="warn">'+x.w+' 낭비</span>';else if(x.l>=mx)j='최대';else j='<span class="off">'+(mx-x.l)+' 부족</span>';
+  if(mx&&x.l<mx&&x.k!=='cap')eff='≈ '+Math.round(x.l/mx*100)+'% 효과 · '+eff;
+  return'<tr><td>'+t[0]+'</td><td class="off">'+CAT[t[1]]+'</td><td class="r">'+x.l+' / '+(mx||'?')+'</td><td>'+eff+'</td><td class="r">'+j+'</td></tr>'}).join('')||'<tr><td colspan="5" class="off">진을 넣으면 여기에 합계가 나와요.</td></tr>';
+ const ra=evalB(d.A),rb=evalB(d.B);
+ const cr=(n,x,y,u,p)=>{const dd=p?(x?(y/x*100-100):0):y-x;return'<tr><td>'+n+'</td><td class="r">'+(p?f1(x):fmt(x))+u+'</td><td class="r">'+(p?f1(y):fmt(y))+u+'</td><td class="r">'+(dd>0?'+':'')+(p?f1(dd)+'%':fmt(dd)+u)+'</td></tr>'};
+ $('cmpT').innerHTML=cr('상시딜 지수',idx(ra,'sus'),idx(rb,'sus'),'',1)+cr('한방딜 지수',idx(ra,'burst'),idx(rb,'burst'),'',1)+cr('생존 지수',idx(ra,'surv'),idx(rb,'surv'),'',1)+cr('추정 최대 HP',ra.hp,rb.hp,'')+cr('대미지 상한 진 레벨',ra.L('cap'),rb.L('cap'),'')+cr('추가 대미지 레벨',ra.L('supp'),rb.L('supp'),'')+cr('기초능력 진',ra.cnt.basic,rb.cnt.basic,'개')+cr('버려지는 레벨',ra.waste,rb.waste,'');
+ const mA=+d.mA,mB=+d.mB;
+ if(mA&&mB){const act=mB/mA*100-100,pre=idx(rb,'sus')/idx(ra,'sus')*100-100,gap=act-pre;
+  $('calib').innerHTML='실측으로는 B가 A보다 <b>'+(act>0?'+':'')+f1(act)+'%</b>, 계산으로는 '+(pre>0?'+':'')+f1(pre)+'%예요. '+(Math.abs(gap)<3?'예측이 실측과 잘 맞아요. 이 캐릭터는 지수를 믿고 써도 돼요.':'차이가 '+f1(Math.abs(gap))+'%p라서 '+(gap>0?'계산이 B를 과소평가':'계산이 B를 과대평가')+'하고 있어요. 딜 비중 슬라이더나 공통 기본 상한을 조정해 맞춰 보세요.')}
+ else $('calib').textContent='두 세팅을 같은 조건(같은 허수아비, 같은 시간, 같은 딜 사이클)으로 재서 넣어 주세요.';
+ save();
+}
+let tm;const later=()=>{clearTimeout(tm);tm=setTimeout(render,120)};
+document.addEventListener('change',e=>{const t=e.target,b=B(),d=ensure();
+ if(t.id==='chSel'){ch=t.value;ensure();renderEditor();render();return}
+ if(t.dataset.i!==undefined){const s=b.slots[+t.dataset.i],f=t.dataset.f;s[f]=(f==='ml'||f==='sl')?Math.max(0,+t.value||0):t.value}
+ else if(t.dataset.x!==undefined){const x=b.extras[+t.dataset.x],f=t.dataset.f;x[f]=f==='l'?Math.max(0,+t.value||0):t.value}
+ else if(['hp','atk','crit','stun'].includes(t.id))b.stats[t.id]=t.value;
+ else if(t.id==='skill'||t.id==='base')b.o[t.id]=+t.value;
+ else if(t.id==='mA'||t.id==='mB')d[t.id]=t.value;
+ else if(t.type==='checkbox')b.o[t.id]=t.checked;
+ else return;
+ later()});
+document.addEventListener('input',e=>{const t=e.target;if(t.type==='number'||t.type==='range')t.dispatchEvent(new Event('change',{bubbles:true}))});
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=ensure();
+ if(t.dataset.b){d.cur=t.dataset.b;renderEditor();render();return}
+ if(t.dataset.g){goal=t.dataset.g;renderEditor();render();return}
+ if(t.dataset.ap!==undefined){const x=window.__op[+t.dataset.ap];if(x){const s=B().slots[x.i];s[x.f]=x.to;if(x.f==='m'&&!s.ml)s.ml=15;if(x.f==='s'&&!s.sl)s.sl=15;if(x.r&&+B().stats.hp)B().stats.hp=Math.round(x.r.hp)}renderEditor();render();return}
+ if(t.dataset.del!==undefined){B().extras.splice(+t.dataset.del,1);renderEditor();render();return}
+ const id=t.id;
+ if(id==='pre1'||id==='pre2')d[d.cur]=PRE[id==='pre1'?'p1':'p2']();
+ else if(id==='clr')d[d.cur]=blank();
+ else if(id==='copy'){const o=d.cur==='A'?'B':'A';d[o]=clone(B());t.textContent=(o==='A'?'내 세팅 A':'비교 세팅 B')+'에 복사했어요';setTimeout(()=>t.textContent='다른 세팅으로 복사',1600)}
+ else if(id==='addX')B().extras.push({src:'무기',t:'',l:0});
+ else return;
+ renderEditor();render()});
+$('chSel').innerHTML=CH_ORDER.map(k=>'<option value="'+k+'">'+C[k][0]+'</option>').join('');
+const hs=[150,210,240,180,260,120,230,200,250,170,220,190,160,240,205,185];
+const svg=$('capSvg');
+const drawFig=()=>{const Wd=Math.max(320,svg.clientWidth||900),n=Wd<600?8:hs.length,w=Wd/n;svg.setAttribute('viewBox','0 0 '+Wd+' 300');
+ $('ov').setAttribute('width',Wd);$('cl').setAttribute('x2',Wd);$('bl').setAttribute('x2',Wd);$('ct').setAttribute('x',Wd-4);
+ $('bars').innerHTML=hs.slice(0,n).map((h,i)=>'<rect x="'+(i*w+w*.24)+'" y="'+(299-h)+'" width="'+(w*.52)+'" height="'+h+'" fill="var(--ink)" style="animation-delay:'+(i*0.04)+'s"/>').join('')};
+const figRO=new ResizeObserver(drawFig);figRO.observe(svg);
+ensure();renderEditor();render();
+}
+</script>
+<script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}</script>
+</body>
+</html>
