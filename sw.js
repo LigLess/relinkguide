@@ -1,5 +1,5 @@
 // 오프라인에서도 열리도록 앱 파일과 글꼴을 저장해 둬요. 앱을 고치면 VERSION 숫자를 올려 주세요.
-const VERSION = 'relink-sim-v5';
+const VERSION = 'relink-sim-v6';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './assets/bg.jpg'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
