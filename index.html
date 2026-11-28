@@ -12,232 +12,200 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: 조용한 장비 점검표. 판단은 숫자로, 설명은 한 줄로.
-   IDEA: RPG 장비창 옆의 비교 시트 — 칸을 바꾸면 오른쪽 지수가 바로 움직인다.
-   PICTURE: 대미지 상한 선이 올라가며 잘리던 대미지가 살아나는 움직이는 막대.
-   COLOUR and TYPE: 흰 종이 + 검정 잉크, 회색 한 단계, 경고색 한 가지. IBM Plex Sans KR 하나.
-   LAYOUT: 12단, 왼쪽 3단 제목 / 오른쪽 9단 내용, 화면 폭을 꽉 채움. */
-:root{color-scheme:light dark;
---bg:light-dark(#ffffff,#111214);--ink:light-dark(#111111,#f2f2f2);--sub:light-dark(#6b6b6b,#9a9a9a);
---line:light-dark(#e6e6e6,#2a2b2e);--mid:light-dark(#bdbdbd,#55575c);--warn:light-dark(#a3452b,#e0805f);--glass:light-dark(rgba(255,255,255,.72),rgba(17,18,20,.72))}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* 피그마 「리링크 세팅 시뮬레이터 대시보드」 디자인 기준
+   토큰: bg #F5F6F8 · panel #FFF · ink #111318 · sub #6B7280 · line #E6E8EC · mid #C9CDD3 · warn #B4472C
+   레이아웃: 248px 사이드바 + 메인(패널 그리드), 반경 12, 패널 패딩 20/22 */
+:root{color-scheme:light;--bg:#F5F6F8;--panel:#fff;--ink:#111318;--sub:#6B7280;--line:#E6E8EC;--mid:#C9CDD3;--warn:#B4472C}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "IBM Plex Sans KR","Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
-.wrap{padding:0 clamp(16px,3vw,48px)}
-header{position:sticky;top:0;z-index:10;background:var(--glass);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border-bottom:1px solid var(--line);box-shadow:0 6px 18px -14px rgba(0,0,0,.25)}
-header .wrap{display:flex;align-items:center;gap:8px 24px;min-height:60px;flex-wrap:wrap}
-header h1{font-size:16px;font-weight:600;margin:0}
-header .chs{width:auto;min-width:170px;font-weight:500}
-header p{margin:0;color:var(--sub);font-size:13px;flex:1}
-.tabs{display:flex;gap:4px}
-.tabs button,.seg button{border:0;background:none;color:var(--sub);font:inherit;font-size:14px;padding:10px 12px;min-height:44px;cursor:pointer;border-bottom:2px solid transparent}
-.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink);font-weight:500}
-.seg{display:flex;flex-wrap:wrap;gap:0;border-bottom:1px solid var(--line);margin-bottom:8px}
-.seg button[aria-pressed=true]{color:var(--bg);background:var(--ink);border-bottom-color:var(--ink)}
-section{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0 32px;padding:56px 0;border-top:1px solid var(--ink)}
-section:first-of-type{border-top:0}
-.hd{grid-column:span 3}.bd{grid-column:span 9}
-.hd h2{font-size:18px;font-weight:600;margin:0 0 6px;line-height:1.3}
-.hd p{margin:0;color:var(--sub);font-size:14px}
-@media(max-width:900px){.hd,.bd{grid-column:1/-1}.hd{margin-bottom:20px}}
-.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:start}
-@media(max-width:1100px){.hero{grid-template-columns:1fr}}
-.big{font-weight:300;font-size:clamp(72px,10vw,136px);line-height:1;letter-spacing:-.02em}
-.big small{font-size:.32em;color:var(--sub);margin-left:10px;letter-spacing:0}
-.bigcap{color:var(--sub);margin:12px 0 0;font-size:14px}
-.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:28px;border-top:1px solid var(--line);padding-top:16px}
-.trio div{font-size:13px;color:var(--sub)}.trio b{display:block;font-size:30px;font-weight:300;color:var(--ink)}
-.trio div.on b{font-weight:500}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "IBM Plex Sans KR","Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+/* sidebar */
+.side{background:var(--panel);border-right:1px solid var(--line);padding:22px 16px;display:flex;flex-direction:column;gap:18px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{padding-left:6px}.brand b{display:block;font-size:15px;font-weight:600}.brand span{font-size:12px;color:var(--sub)}
+.search{background:var(--bg);border:0;border-radius:8px;padding:10px 12px;font-size:14px;width:100%}
+.search:focus,select:focus,input:focus,button:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.clist{display:flex;flex-direction:column;gap:2px}
+.clist button{border:0;background:none;text-align:left;padding:7px 10px;border-radius:8px;cursor:pointer;font-size:13px;min-height:34px}
+.clist button:hover{background:var(--bg)}
+.clist button[aria-current=true]{background:var(--ink);color:#fff;font-weight:500}
+.side .foot{margin-top:auto;display:flex;flex-direction:column;gap:2px;border-top:1px solid var(--line);padding-top:12px}
+.side .foot button{border:0;background:none;text-align:left;padding:8px 10px;border-radius:8px;color:var(--sub);cursor:pointer;font-size:13px}
+.side .foot button:hover{background:var(--bg);color:var(--ink)}
+/* main */
+main{padding:24px 28px 40px;display:flex;flex-direction:column;gap:20px}
+.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.top .tt{flex:1}.top h1{margin:0;font-size:26px;font-weight:600;line-height:1.3}.top p{margin:0;color:var(--sub);font-size:13px}
+.mchar{display:none}
+.seg{display:flex;gap:2px;padding:3px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.seg button{border:0;background:none;padding:7px 14px;border-radius:8px;color:var(--sub);cursor:pointer;font-size:13px;min-height:34px}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff;font-weight:500}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:6px}
+.kpi .l{font-size:13px;color:var(--sub)}.kpi .v{font-size:34px;font-weight:300;line-height:1.1;letter-spacing:-.01em;white-space:nowrap}.kpi .n{font-size:12px;color:var(--sub)}
+.kpi.on{border-color:var(--ink)}
+.kpi .n.warn{color:var(--warn)}
+.row{display:grid;gap:16px}
+.r2{grid-template-columns:minmax(0,1fr) 380px}
+.r3{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 380px}
+.r4{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px 22px;display:flex;flex-direction:column;gap:14px}
+.ph{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.ph h2{margin:0;font-size:15px;font-weight:600}.ph span{font-size:12px;color:var(--sub)}
 table{width:100%;border-collapse:collapse}
-th{font-weight:400;color:var(--sub);font-size:13px;text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--ink)}
-td{padding:9px 10px 9px 0;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-weight:400;color:var(--sub);font-size:12px;text-align:left;padding:0 10px 6px 0;border-bottom:1px solid var(--ink)}
+td{padding:8px 10px 8px 0;border-bottom:1px solid var(--line);vertical-align:middle;font-size:13px}
 .r{text-align:right;white-space:nowrap}
-.off{color:var(--sub)}
-.warn{color:var(--warn)}
-.stackbar{display:flex;height:14px;margin:22px 0 8px;background:var(--line)}
-.stackbar i{display:block;height:100%;background:var(--mid);border-right:2px solid var(--bg);transition:width .5s cubic-bezier(.23,1,.32,1);transform-origin:bottom;animation:rise .6s cubic-bezier(.23,1,.32,1)}
-.stackbar i.k{background:var(--ink)}
-@keyframes rise{from{transform:scaleY(.9)}to{transform:none}}
-.ed td{padding:6px 8px 6px 0}
-select,input[type=number]{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:0;border-bottom:1px solid var(--mid);border-radius:0;padding:8px 2px;min-height:44px;width:100%}
-input[type=number]{width:72px;text-align:right}
-input[type=range]{width:100%;accent-color:var(--ink);min-height:44px}
-select:focus,input:focus,button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.cat{font-size:13px;color:var(--sub);white-space:nowrap}
-.cat.basic{color:var(--ink);font-weight:500}
-.btn{font:inherit;font-size:14px;min-height:44px;padding:0 16px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
-.btn.k{background:var(--ink);color:var(--bg)}
-.btn.t{border-color:transparent;padding:0 8px;color:var(--sub)}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
-.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 28px}
-@media(max-width:700px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
-label.f{display:block;font-size:13px;color:var(--sub)}
-label.f input{width:100%;text-align:left;display:block;margin-top:2px}
-.chk{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
-.chk input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--ink);flex:none}
-.chk span small{display:block;color:var(--sub);font-size:13px}
-ol.adv{list-style:none;margin:0;padding:0;counter-reset:a}
-ol.adv li{counter-increment:a;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
-ol.adv li::before{content:counter(a);color:var(--sub)}
-ol.adv b{font-weight:500}
-ol.adv p{margin:2px 0 0;color:var(--sub);font-size:14px}
-ol.adv .g{white-space:nowrap;font-size:14px;text-align:right}
-ol.adv .apply{margin-top:6px;min-height:36px;font-size:13px;padding:0 12px}
-h3.sub{font-size:15px;font-weight:600;margin:32px 0 4px}
-.note{color:var(--sub);font-size:13px;margin:14px 0 0}
-.fig{position:relative;height:300px;border-bottom:1px solid var(--line)}
-.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.sub,.off{color:var(--sub)}.warn{color:var(--warn)}
+.slots select{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:7px 10px;font-size:13px;min-height:36px}
+.slots select.m{font-weight:500}
+.slots input,.xt input{width:52px;border:0;border-bottom:1px solid var(--line);background:none;text-align:right;padding:6px 2px;font-size:13px}
+.slots .n{width:28px;color:var(--sub)}
+.slots .cat{width:80px;font-weight:500;white-space:nowrap}.slots .cat.x{color:var(--sub);font-weight:400}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 14px;font-weight:500;font-size:13px;cursor:pointer;min-height:36px}
+.btn.k{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.t{border-color:transparent;color:var(--sub)}
+.btn.s{padding:4px 10px;min-height:28px;font-size:12px}
+.sugg{list-style:none;margin:0;padding:0}
+.sugg li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}
+.sugg b{font-weight:500;font-size:14px}.sugg p{margin:2px 0 0;color:var(--sub);font-size:12px}
+.sugg .g{font-weight:600;font-size:15px;text-align:right}
+.sugg .act{grid-column:1/-1}
+.checks{display:flex;flex-direction:column;gap:6px;padding-top:4px}.checks h3{margin:0;font-size:13px;font-weight:600}
+.checks p{margin:0;font-size:13px;color:var(--sub)}.checks p.warn{color:var(--warn)}
+.bar{display:flex;gap:2px;height:12px}.bar i{display:block;height:100%;background:var(--mid);border-radius:2px;transition:flex-grow .5s cubic-bezier(.23,1,.32,1)}.bar i.k{background:var(--ink)}
+.legend{display:flex;flex-direction:column;gap:6px}.legend div{display:flex;justify-content:space-between;gap:12px;font-size:13px}.legend b{font-weight:500}
+.fields{display:flex;flex-direction:column}
+.field{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}
+.field label{color:var(--sub)}
+.field input[type=number]{width:120px;border:0;background:none;text-align:right;font-weight:500;font-size:13px;padding:4px 0}
+.field input[type=range]{width:150px;accent-color:var(--ink)}
+.tg{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line);cursor:pointer;font-size:13px}
+.tg input{width:16px;height:16px;margin:2px 0 0;accent-color:var(--ink);flex:none}.tg small{display:block;color:var(--sub);font-size:12px}
+.meas{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.meas label{font-size:12px;color:var(--sub)}.meas input{width:100%;border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:13px;margin-top:4px}
+.calib{font-size:13px;color:var(--sub);margin:0}
+.xt select{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:6px 8px;font-size:13px;width:100%}
+.lvt{max-height:420px;overflow:auto}
+/* modal */
+dialog{border:0;border-radius:14px;padding:0;width:min(860px,calc(100vw - 32px));box-shadow:0 30px 80px -30px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(17,19,24,.35)}
+.dlg{padding:24px 26px;display:flex;flex-direction:column;gap:14px}
+.dlg h2{margin:0;font-size:18px;font-weight:600}.dlg ul{margin:0;padding:0;list-style:none}.dlg li{padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}.dlg li b{font-weight:500}
+.dlg .x{align-self:flex-end}
+.fig{position:relative;height:220px;border-bottom:1px solid var(--line)}.fig svg{position:absolute;inset:0;width:100%;height:100%}
 .capg{animation:cap 7s cubic-bezier(.23,1,.32,1) infinite}
-@keyframes cap{0%,40%{transform:translateY(0)}55%,90%{transform:translateY(-90px)}100%{transform:translateY(0)}}
+@keyframes cap{0%,40%{transform:translateY(0)}55%,90%{transform:translateY(-60px)}100%{transform:translateY(0)}}
 .bars rect{transform-box:fill-box;transform-origin:bottom;animation:grow 7s cubic-bezier(.23,1,.32,1) infinite}
 @keyframes grow{0%{transform:scaleY(.15)}14%,100%{transform:none}}
-.expl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:24px}
-.expl h3{font-size:15px;font-weight:600;margin:0 0 4px}.expl p{margin:0;color:var(--sub);font-size:14px}
-ul.as{margin:24px 0 0;padding:0;list-style:none}ul.as li{padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}ul.as b{font-weight:500}
-@media(max-width:700px){.expl{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-@media(max-width:600px){.ed thead{display:none}.ed tr{display:grid;grid-template-columns:auto 1fr 80px;gap:4px 8px;padding:10px 0;border-bottom:1px solid var(--line)}.ed td{border:0;padding:0}.ed td.sub{grid-column:2}.ed td.n{grid-row:span 2}
-.lv th:nth-child(2),.lv td:nth-child(2){display:none}.lv{font-size:13px}.trio b{font-size:24px}}
-footer{padding:40px 0 64px;border-top:1px solid var(--ink);color:var(--sub);font-size:13px}
-footer a{color:var(--ink)}
+@media(max-width:1280px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.r3{grid-template-columns:1fr 1fr}.r3 .st{grid-column:1/-1}}
+@media(max-width:1080px){.r2,.r4{grid-template-columns:1fr}}
+@media(max-width:900px){.app{grid-template-columns:1fr}.side{display:none}.mchar{display:block;width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 10px;background:var(--panel);font-weight:500;font-size:16px}
+main{padding:16px}.r3{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.top .seg{width:100%;justify-content:space-between}.top .seg button{flex:1}}
+@media(max-width:640px){.slots thead{display:none}.slots tr{display:grid;grid-template-columns:28px 1fr 56px;gap:4px 8px;padding:8px 0;border-bottom:1px solid var(--line)}.slots td{border:0;padding:0}.slots td.n{grid-row:span 3}.slots td.cat{grid-column:2}.kpi .v{font-size:26px}}
 </style>
 </head>
 <body>
-<header><div class="wrap">
-<h1>리링크 세팅 시뮬레이터</h1>
-<select class="chs" id="chSel" aria-label="캐릭터 선택"></select>
-<p>엔드리스 라그나로크 기준 · 같은 캐릭터 안에서 세팅끼리 비교하는 추정 모델이에요</p>
-<div class="tabs" role="tablist">
-<button role="tab" aria-selected="true" data-b="A">내 세팅 A</button>
-<button role="tab" aria-selected="false" data-b="B">비교 세팅 B</button>
-</div></div></header>
+<div class="app">
+<aside class="side">
+<div class="brand"><b>리링크 세팅 시뮬레이터</b><span>엔드리스 라그나로크 기준</span></div>
+<input class="search" id="q" type="search" placeholder="캐릭터 검색" aria-label="캐릭터 검색">
+<nav class="clist" id="clist" aria-label="캐릭터"></nav>
+<div class="foot"><button id="openHelp">계산 방식</button><button id="openInstall">앱 설치 안내</button></div>
+</aside>
+<main>
+<div class="top">
+<select class="mchar" id="chSel" aria-label="캐릭터 선택"></select>
+<div class="tt"><h1 id="chName">프라우</h1><p>추천 세팅을 100으로 놓은 지수 · 같은 캐릭터 안에서만 비교해요</p></div>
+<div class="seg" id="tabs" role="group" aria-label="편집할 세팅"><button data-b="A">내 세팅 A</button><button data-b="B">비교 세팅 B</button></div>
+<div class="seg" id="goal" role="group" aria-label="목표"><button data-g="sus">상시딜</button><button data-g="burst">한방딜</button><button data-g="bal">밸런스</button><button data-g="surv">생존</button></div>
+</div>
 
-<main class="wrap">
-<section>
-<div class="hd"><h2 id="heroT">세팅 결과</h2><p id="heroSub"></p></div>
-<div class="bd hero">
+<div class="kpis" id="kpis"></div>
+
+<div class="row r2">
+<section class="panel">
+<div class="ph"><h2>진 12칸</h2><span>1번째 스킬이 진 분류를 정해요</span></div>
+<div style="overflow-x:auto"><table class="slots"><thead><tr><th>칸</th><th>1번째 스킬</th><th class="r">Lv</th><th>2번째 스킬</th><th class="r">Lv</th><th>분류</th></tr></thead><tbody id="slots"></tbody></table></div>
+<div class="btns"><button class="btn k" id="pre1">추천 · 기초 진 5개형</button><button class="btn" id="pre2">추천 · 코드형</button><button class="btn" id="clr">비우기</button><button class="btn" id="copy">다른 세팅으로 복사</button></div>
+</section>
+<section class="panel">
+<div class="ph"><h2>추천 교체</h2><span id="goalNote">상시딜 기준</span></div>
+<ul class="sugg" id="opt"></ul>
+<div class="checks" id="adv"></div>
+</section>
+</div>
+
+<div class="row r3">
+<section class="panel">
+<div class="ph"><h2>상한 구성</h2><span id="capSum"></span></div>
+<div class="bar" id="bar"></div>
+<div class="legend" id="legend"></div>
+</section>
+<section class="panel">
+<div class="ph"><h2>A와 B 비교</h2><span>실측 딜로 보정</span></div>
+<table><thead><tr><th>항목</th><th class="r">A</th><th class="r">B</th><th class="r">차이</th></tr></thead><tbody id="cmp"></tbody></table>
+<div class="meas"><label>A 실측 딜<input type="number" id="mA" inputmode="numeric" placeholder="예: 380000000"></label><label>B 실측 딜<input type="number" id="mB" inputmode="numeric" placeholder="예: 402000000"></label></div>
+<p class="calib" id="calib"></p>
+</section>
+<section class="panel st">
+<div class="ph"><h2>상태 · 플레이 방식</h2></div>
+<div class="fields">
+<div class="field"><label for="hp">최대 HP</label><input type="number" id="hp" inputmode="numeric" placeholder="비우면 추정"></div>
+<div class="field"><label for="atk">공격력</label><input type="number" id="atk" inputmode="numeric" placeholder="예: 31000"></div>
+<div class="field"><label for="skill">딜 비중 · 기본 <b id="wN">50</b> · 어빌리티 <b id="wS">50</b></label><input type="range" id="skill" min="0" max="100" step="5"></div>
+<div class="field"><label for="base">공통 기본 상한(%)</label><input type="number" id="base" inputmode="numeric"></div>
+</div>
 <div>
-<div class="big"><span id="mainNum">0</span><small id="mainLbl">상시딜</small></div>
-<p class="bigcap">추천 세팅을 100으로 놓은 지수예요. 105면 추천 세팅보다 약 5% 센 세팅이라는 뜻이에요.</p>
-<div class="trio" id="trio"></div>
-<div class="stackbar" id="stack"></div>
-<div id="stackLegend" class="note"></div>
-</div>
-<table><thead><tr><th>항목</th><th class="r">값</th></tr></thead><tbody id="sumT"></tbody></table>
+<label class="tg"><input type="checkbox" id="booster"><span>진 부스터 있음<small>모든 진 스킬 레벨 +1</small></span></label>
+<label class="tg"><input type="checkbox" id="fateQ"><span>천상무뢰 퀘스트 기준<small>카오스 이상</small></span></label>
+<label class="tg"><input type="checkbox" id="lowHP"><span>HP를 낮게 유지(배수·천성의 연)<small>천성의 황은 꺼져요</small></span></label>
+<label class="tg"><input type="checkbox" id="mBasic"><span>마스터: 기초 진 1개당 상한 +20%</span></label>
+<label class="tg"><input type="checkbox" id="mAtk"><span>마스터: 공격 진 1개당 공격력 +10%</span></label>
+<label class="tg"><input type="checkbox" id="mDef"><span>마스터: 내구·지원 진 1개당 방어 +6%</span></label>
 </div>
 </section>
+</div>
 
-<section>
-<div class="hd"><h2>어떻게 바꾸면 세질까</h2><p>원하는 방향을 고르면 진 한 칸씩 바꿔 보며 가장 효과 큰 교체를 찾아 줘요.</p></div>
-<div class="bd">
-<div class="seg" id="goal" role="group" aria-label="세팅 목표">
-<button data-g="sus">상시딜</button><button data-g="burst">한방딜</button><button data-g="bal">밸런스</button><button data-g="surv">생존</button>
-</div>
-<p class="note" id="goalNote" style="margin:0 0 4px"></p>
-<ol class="adv" id="opt"></ol>
-<h3 class="sub">놓치기 쉬운 것</h3>
-<ol class="adv" id="adv"></ol>
-</div>
+<div class="row r4">
+<section class="panel">
+<div class="ph"><h2>무기 · 소환석 · 한돌</h2><span>진 말고 붙는 스킬</span></div>
+<table class="xt"><thead><tr><th>출처</th><th>스킬</th><th class="r">Lv</th><th></th></tr></thead><tbody id="extras"></tbody></table>
+<div class="btns"><button class="btn" id="addX">줄 추가</button></div>
 </section>
-
-<section>
-<div class="hd"><h2>진 12칸</h2><p>게임 화면 그대로 1번째 스킬과 2번째 스킬을 넣어요. 진의 분류는 1번째 스킬로 정해져요.</p></div>
-<div class="bd">
-<table class="ed"><thead><tr><th>칸</th><th>1번째 스킬</th><th class="r">Lv</th><th>2번째 스킬</th><th class="r">Lv</th><th>분류</th></tr></thead><tbody id="slots"></tbody></table>
-<div class="row">
-<button class="btn k" id="pre1">추천 불러오기 · 기초 진 5개형</button>
-<button class="btn" id="pre2">추천 불러오기 · 코드형</button>
-<button class="btn t" id="clr">이 세팅 비우기</button>
-<button class="btn t" id="copy">다른 세팅으로 복사</button>
-</div>
-<p class="note">추천 세팅은 게임8(일본·영문)이 소개한 엔드게임 공통 구성에 그 캐릭터의 전용 진을 넣은 예시예요. 전용 진 한국어 이름은 일본어 원문을 옮긴 것이라 게임 표기와 다를 수 있어요.</p>
-</div>
+<section class="panel">
+<div class="ph"><h2>스킬 레벨 합계</h2><span>최대 레벨을 넘긴 만큼은 버려져요</span></div>
+<div class="lvt"><table><thead><tr><th>스킬</th><th class="r">합계 / 최대</th><th>지금 효과</th><th class="r">판정</th></tr></thead><tbody id="lvT"></tbody></table></div>
 </section>
-
-<section>
-<div class="hd"><h2>무기 · 소환석 · 한돌</h2><p>진 말고 다른 곳에서 붙는 스킬이에요. 장비 화면의 스킬 레벨을 그대로 적어요.</p></div>
-<div class="bd">
-<table class="ed"><thead><tr><th>출처</th><th>스킬</th><th class="r">Lv</th><th></th></tr></thead><tbody id="extras"></tbody></table>
-<div class="row"><button class="btn" id="addX">줄 추가</button></div>
 </div>
-</section>
-
-<section>
-<div class="hd"><h2>캐릭터 상태와 플레이 방식</h2><p>상태창 숫자와 평소 플레이 습관을 넣으면 조건과 지수가 더 정확해져요.</p></div>
-<div class="bd">
-<div class="grid4">
-<label class="f">최대 HP<input type="number" id="hp" inputmode="numeric" placeholder="비우면 추정"></label>
-<label class="f">공격력<input type="number" id="atk" inputmode="numeric" placeholder="예: 31000"></label>
-<label class="f">크리티컬 확률(%)<input type="number" id="crit" inputmode="numeric" placeholder="예: 100"></label>
-<label class="f">스턴<input type="number" id="stun" inputmode="numeric" placeholder="예: 420"></label>
-</div>
-<div style="margin-top:28px">
-<label class="f">딜 비중 · 기본 공격 <b id="wN">50</b>% · 어빌리티 <b id="wS">50</b>%<input type="range" id="skill" min="0" max="100" step="5"></label>
-<p class="note" style="margin-top:0">캐릭터마다 대략값을 넣어 뒀어요. 주로 쓰는 딜 방식에 맞게 옮기세요. 알파·베타 코드와 공격 종류별 상한이 이 비율로 반영돼요.</p>
-<label class="f" style="margin-top:16px">공통 기본 상한(%) · 캐릭터 강화·마스터 레벨·별 노드<input type="number" id="base" inputmode="numeric" style="width:120px"></label>
-</div>
-<div style="margin-top:24px">
-<label class="chk"><input type="checkbox" id="booster"><span>무기에 진 부스터가 있어요<small>모든 진의 스킬 레벨 +1. 궁극·초월 무기, 풀각성 각성 무기에 붙어요.</small></span></label>
-<label class="chk"><input type="checkbox" id="fateQ"><span>천상무뢰 등급 퀘스트 기준으로 볼게요<small>카오스 이상. 체크하면 천상무뢰 진 효과를 넣어요.</small></span></label>
-<label class="chk"><input type="checkbox" id="lowHP"><span>HP를 낮게 유지하며 싸워요(배수·천성의 연 운용)<small>천성의 연이 켜지고, HP 75% 이상 조건인 천성의 황은 꺼져요.</small></span></label>
-<label class="chk"><input type="checkbox" id="mBasic"><span>마스터 스킬: 기초능력 진 1개당 대미지 상한 +20%를 찍었어요<small>최대 5개. 대부분 캐릭터의 마스터 스킬 EX 노드에 있어요.</small></span></label>
-<label class="chk"><input type="checkbox" id="mAtk"><span>마스터 스킬: 공격 진 1개당 공격력 +10%를 찍었어요<small>최대 5개. 상한에 닿은 공격에는 영향이 적어요.</small></span></label>
-<label class="chk"><input type="checkbox" id="mDef"><span>마스터 스킬: 내구·지원 진 1개당 방어력 +6%를 찍었어요<small>최대 5개. 생존 지수에 반영돼요.</small></span></label>
-</div>
-</div>
-</section>
-
-<section>
-<div class="hd"><h2>스킬 레벨 합계</h2><p>같은 스킬은 레벨이 합쳐지고, 최대 레벨을 넘긴 만큼은 버려져요.</p></div>
-<div class="bd" style="overflow-x:auto"><table class="lv"><thead><tr><th>스킬</th><th>분류</th><th class="r">합계 / 최대</th><th>지금 효과</th><th class="r">판정</th></tr></thead><tbody id="lvT"></tbody></table></div>
-</section>
-
-<section>
-<div class="hd"><h2>A와 B 비교 · 실측 보정</h2><p>허수아비에서 같은 시간 동안 잰 딜을 넣으면 예측과 실제를 맞춰 볼 수 있어요.</p></div>
-<div class="bd">
-<div style="overflow-x:auto"><table><thead><tr><th>항목</th><th class="r">내 세팅 A</th><th class="r">비교 세팅 B</th><th class="r">차이</th></tr></thead><tbody id="cmpT"></tbody></table></div>
-<div class="grid4" style="margin-top:28px">
-<label class="f">A 실측 딜<input type="number" id="mA" inputmode="numeric" placeholder="예: 380000000"></label>
-<label class="f">B 실측 딜<input type="number" id="mB" inputmode="numeric" placeholder="예: 402000000"></label>
-</div>
-<p class="note" id="calib">두 세팅을 같은 조건(같은 허수아비, 같은 시간, 같은 딜 사이클)으로 재서 넣어 주세요.</p>
-</div>
-</section>
-
-<section>
-<div class="hd"><h2>계산 방식</h2><p>무엇을 계산하고, 무엇을 가정했는지예요.</p></div>
-<div class="bd">
-<div class="fig"><svg id="capSvg" viewBox="0 0 900 300" role="img" aria-label="대미지 상한 선이 올라가면 잘리던 대미지가 살아나는 그림">
-<g class="bars" id="bars"></g>
-<g class="capg">
-<rect id="ov" x="0" y="-400" width="900" height="590" fill="var(--bg)" opacity=".78"/>
-<line id="cl" x1="0" x2="900" y1="190" y2="190" stroke="var(--ink)" stroke-width="1.5"/>
-<text id="ct" x="896" y="182" text-anchor="end" font-size="14" fill="var(--ink)">대미지 상한</text>
-</g>
-<line id="bl" x1="0" x2="900" y1="299" y2="299" stroke="var(--ink)"/>
-</svg></div>
-<div class="expl">
-<div><h3>1. 엔드게임 공격은 상한에서 잘려요</h3><p>그래서 공격력·크리티컬처럼 상한 안쪽 대미지를 올리는 진은 지수에 거의 반영되지 않아요.</p></div>
-<div><h3>2. 상한이 오른 만큼 딜이 올라요</h3><p>공통 기본 상한 + 진·무기·마스터 진 개수 보너스로 공격 종류별 상한을 구해 딜 비중대로 섞어요.</p></div>
-<div><h3>3. 상한 밖 배수를 곱해요</h3><p>유리 속성 변환, 추가 대미지·베르세르크·스파르타, 그리고 대미지 UP 버프를 상한 밖에서 곱해요.</p></div>
-</div>
-<ul class="as">
-<li><b>상시딜</b> · 조건부 효과에 유지율을 곱해요. 전용 진 버프 60%, 천성의 황 85%, 오버드라이브 50%, 브레이크 15%.</li>
-<li><b>한방딜</b> · 링크 타임·오버드라이브처럼 모든 조건부 버프가 켜진 순간이에요. 유지율 100%.</li>
-<li><b>생존</b> · 추정 HP × 방어 보너스에 근성·자동 부활·포션·회피·회복 진 점수를 더한 참고값이에요.</li>
-<li><b>추정한 숫자</b> · 추가 대미지 20%, 베르세르크·스파르타 각 10%, 유리 속성 20%는 커뮤니티 정리 기준이고, 대미지 상한 진만 레벨별 실측 수치예요. 다른 진의 중간 레벨은 최대 효과를 레벨 비율로 나눴어요.</li>
-<li><b>못 하는 것</b> · 절대 대미지 숫자, 스킬별 배율, 딜 사이클. 그래서 다른 캐릭터와는 비교하지 않아요. 최종 판정은 실측으로 해 주세요.</li>
-</ul>
-</div>
-</section>
 </main>
+</div>
 
-<footer><div class="wrap">
-수치 출처: <a href="https://game8.jp/gbf-relink/586843">게임8 진 일람</a> · <a href="https://game8.jp/gbf-relink/588683">게임8 추천 진 구성</a> · <a href="https://game8.co/games/Granblue-Fantasy-Relink/archives/609415">Game8 캐릭터 빌드</a> · <a href="https://arca.live/b/gbfrelink/178558476">아카라이브 대미지 상한 정리</a> · <a href="https://www.gamechosun.co.kr/webzine/article/view.php?no=222869">게임조선 신캐 정리</a>.
-업데이트로 수치가 바뀌었을 수 있어요. 입력한 세팅은 이 브라우저에만 저장돼요.
-</div></footer>
-
+<dialog id="help"><div class="dlg">
+<button class="btn t x" data-close>닫기</button>
+<h2>계산 방식</h2>
+<div class="fig"><svg id="capSvg" viewBox="0 0 800 220" role="img" aria-label="대미지 상한 선이 올라가면 잘리던 대미지가 살아나는 그림"><g class="bars" id="figBars"></g><g class="capg"><rect id="ov" x="0" y="-400" width="800" height="540" fill="#fff" opacity=".78"/><line id="cl" x1="0" x2="800" y1="140" y2="140" stroke="#111318" stroke-width="1.5"/><text id="ct" x="796" y="132" text-anchor="end" font-size="13" fill="#111318">대미지 상한</text></g><line id="bl" x1="0" x2="800" y1="219" y2="219" stroke="#111318"/></svg></div>
+<ul>
+<li><b>기본 가정</b> · 엔드게임 공격은 대부분 상한에 닿는다고 보고, 상한 % × 상한 밖 배수(유리 속성, 추격, 대미지 UP 버프)로 지수를 계산해요.</li>
+<li><b>상시딜</b> · 조건부 효과에 유지율을 곱해요. 전용 진 버프 60%, 천성의 황 85%, 오버드라이브 50%, 브레이크 15%.</li>
+<li><b>한방딜</b> · 링크 타임·오버드라이브처럼 조건부 버프가 모두 켜진 순간이에요.</li>
+<li><b>생존</b> · 추정 HP × 방어 보너스에 근성·부활·포션·회피·회복 진 점수를 더한 참고값이에요.</li>
+<li><b>추정한 숫자</b> · 추가 대미지 20%, 베르세르크·스파르타 각 10%, 유리 속성 20%는 커뮤니티 정리 기준이에요. 대미지 상한 진만 레벨별 실측 수치이고, 다른 진의 중간 레벨은 비율로 나눴어요.</li>
+<li><b>못 하는 것</b> · 절대 대미지, 스킬별 배율, 딜 사이클. 그래서 다른 캐릭터와는 비교하지 않아요. 최종 판정은 허수아비 실측으로 해 주세요.</li>
+<li><b>출처</b> · 게임8(일본·영문) 진 일람·캐릭터 빌드, 아카라이브 대미지 상한 정리, 게임조선 신캐 정리. 업데이트로 수치가 바뀌었을 수 있어요.</li>
+</ul>
+</div></dialog>
+<dialog id="install"><div class="dlg">
+<button class="btn t x" data-close>닫기</button>
+<h2>앱 설치 안내</h2>
+<ul>
+<li><b>PC (크롬·엣지)</b> · 주소창 오른쪽 설치 아이콘을 누르거나, 메뉴(⋮) → 앱 설치. 바탕화면과 시작 메뉴에 아이콘이 생기고 인터넷 없이도 열려요.</li>
+<li><b>아이폰</b> · 사파리 공유 버튼 → 홈 화면에 추가.</li>
+<li><b>안드로이드</b> · 크롬 메뉴 → 앱 설치 또는 홈 화면에 추가.</li>
+<li><b>저장</b> · 입력한 세팅은 이 기기의 이 브라우저(앱)에만 저장돼요.</li>
+</ul>
+</div></dialog>
 <script>
 {
 const CAT={basic:'기초능력',atk:'공격',def:'내구',sup:'지원',uni:'전용',spc:'특수'};
@@ -396,97 +364,96 @@ function advice(b,r){
  return a.sort((x,y)=>y.w-x.w);
 }
 
+
 const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function renderEditor(){
  const d=ensure(),b=B();
- $('chSel').value=ch;
- $('slots').innerHTML=b.slots.map((s,i)=>'<tr><td class="n">'+(i+1)+'</td><td><select data-i="'+i+'" data-f="m" aria-label="'+(i+1)+'번 1번째 스킬">'+opts(s.m,1)+'</select></td><td class="r"><input type="number" min="0" max="30" data-i="'+i+'" data-f="ml" value="'+s.ml+'" aria-label="레벨"></td><td class="sub"><select data-i="'+i+'" data-f="s" aria-label="'+(i+1)+'번 2번째 스킬">'+opts(s.s,1)+'</select></td><td class="r"><input type="number" min="0" max="30" data-i="'+i+'" data-f="sl" value="'+s.sl+'" aria-label="레벨"></td><td class="cat" id="cat'+i+'"></td></tr>').join('');
- $('extras').innerHTML=b.extras.map((x,i)=>'<tr><td><select data-x="'+i+'" data-f="src" aria-label="출처">'+['무기','소환석','한돌','기타'].map(v=>'<option'+(v===x.src?' selected':'')+'>'+v+'</option>').join('')+'</select></td><td><select data-x="'+i+'" data-f="t" aria-label="스킬">'+opts(x.t)+'</select></td><td class="r"><input type="number" min="0" max="65" data-x="'+i+'" data-f="l" value="'+x.l+'" aria-label="레벨"></td><td class="r"><button class="btn t" data-del="'+i+'">삭제</button></td></tr>').join('');
- ['hp','atk','crit','stun'].forEach(k=>$(k).value=b.stats[k]);
+ $('chSel').value=ch;$('chName').textContent=C[ch][0];
+ document.querySelectorAll('#clist button').forEach(x=>x.setAttribute('aria-current',x.dataset.c===ch));
+ $('slots').innerHTML=b.slots.map((s,i)=>'<tr><td class="n">'+(i+1)+'</td><td><select class="m" data-i="'+i+'" data-f="m" aria-label="'+(i+1)+'번 1번째 스킬">'+opts(s.m,1)+'</select></td><td class="r"><input type="number" min="0" max="30" data-i="'+i+'" data-f="ml" value="'+s.ml+'" aria-label="레벨"></td><td><select data-i="'+i+'" data-f="s" aria-label="'+(i+1)+'번 2번째 스킬">'+opts(s.s,1)+'</select></td><td class="r"><input type="number" min="0" max="30" data-i="'+i+'" data-f="sl" value="'+s.sl+'" aria-label="레벨"></td><td class="cat" id="cat'+i+'"></td></tr>').join('');
+ $('extras').innerHTML=b.extras.map((x,i)=>'<tr><td style="width:110px"><select data-x="'+i+'" data-f="src" aria-label="출처">'+['무기','소환석','한돌','기타'].map(v=>'<option'+(v===x.src?' selected':'')+'>'+v+'</option>').join('')+'</select></td><td><select data-x="'+i+'" data-f="t" aria-label="스킬">'+opts(x.t)+'</select></td><td class="r"><input type="number" min="0" max="65" data-x="'+i+'" data-f="l" value="'+x.l+'" aria-label="레벨"></td><td class="r"><button class="btn t s" data-del="'+i+'">삭제</button></td></tr>').join('');
+ ['hp','atk'].forEach(k=>$(k).value=b.stats[k]);
  ['booster','fateQ','lowHP','mBasic','mAtk','mDef'].forEach(k=>$(k).checked=!!b.o[k]);
  $('skill').value=b.o.skill??50;$('base').value=b.o.base??760;
  $('mA').value=d.mA||'';$('mB').value=d.mB||'';
- document.querySelectorAll('.tabs button').forEach(t=>t.setAttribute('aria-selected',t.dataset.b===d.cur));
+ document.querySelectorAll('#tabs button').forEach(t=>t.setAttribute('aria-pressed',t.dataset.b===d.cur));
  document.querySelectorAll('#goal button').forEach(t=>t.setAttribute('aria-pressed',t.dataset.g===goal));
 }
-let shown=100,anim;
-function roll(to){cancelAnimationFrame(anim);const from=shown,t0=performance.now(),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
- const step=t=>{const p=reduce?1:Math.min(1,(t-t0)/450),e=1-Math.pow(1-p,3),v=from+(to-from)*e;$('mainNum').textContent=f1(v);if(p<1)anim=requestAnimationFrame(step);else shown=to};anim=requestAnimationFrame(step)}
+const prev={};
+function rollTo(el,key,to,fmtFn){const from=prev[key]??to;prev[key]=to;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;if(reduce||from===to){el.textContent=fmtFn(to);return}
+ const t0=performance.now();const step=t=>{const p=Math.min(1,(t-t0)/450),e=1-Math.pow(1-p,3);el.textContent=fmtFn(from+(to-from)*e);if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
 function render(){
- const d=ensure(),b=B(),r=evalB(b),c=C[ch];
- b.slots.forEach((s,i)=>{const el=$('cat'+i),t=TT(s.m);if(el){el.textContent=t?CAT[t[1]]:'';el.className='cat'+(t&&t[1]==='basic'?' basic':'')}});
+ const d=ensure(),b=B(),r=evalB(b);
+ b.slots.forEach((s,i)=>{const el=$('cat'+i),t=TT(s.m);if(el){el.textContent=t?CAT[t[1]]:'';el.className='cat'+(t&&t[1]!=='basic'?' x':'')}});
  $('wN').textContent=100-(b.o.skill??50);$('wS').textContent=b.o.skill??50;
- $('heroT').textContent=c[0]+' 세팅 결과';
- $('heroSub').textContent='지금 편집 중: '+(d.cur==='A'?'내 세팅 A':'비교 세팅 B')+' · 목표 '+GN[goal];
  const ix={sus:idx(r,'sus'),burst:idx(r,'burst'),surv:idx(r,'surv')};
- roll(goal==='bal'?score(r,'bal'):(ix[goal]??ix.sus));$('mainLbl').textContent=GN[goal]+' 지수';
- $('trio').innerHTML=[['sus','상시딜'],['burst','한방딜'],['surv','생존']].map(([k,n])=>'<div class="'+(goal===k?'on':'')+'"><b>'+f1(ix[k])+'</b>'+n+'</div>').join('');
- const ps=r.parts;const tot=ps.reduce((a,p)=>a+p.v,0)+(capCurve(r.L('cap')))+(b.o.mBasic?20*Math.min(r.cnt.basic,5):0);
- const segs=[{n:'대미지 상한 진',v:capCurve(r.L('cap'))},...(b.o.mBasic&&r.cnt.basic?[{n:'기초 진 '+Math.min(r.cnt.basic,5)+'개',v:20*Math.min(r.cnt.basic,5)}]:[]),...ps.map(p=>({n:p.n+(p.typ==='n'?'(기본 공격)':p.typ==='s'?'(어빌리티)':''),v:p.v}))].filter(x=>x.v>0);
- $('stack').innerHTML=segs.map((p,i)=>'<i class="'+(i===0?'k':'')+'" style="width:'+(tot?p.v/tot*100:0)+'%" title="'+p.n+'"></i>').join('');
- $('stackLegend').textContent=segs.length?'진·무기로 늘린 상한 +'+fmt(tot)+'% (상시 기준) · '+segs.map(p=>p.n+' '+fmt(p.v)+'%').join(' · '):'아직 상한을 올리는 스킬이 없어요.';
- $('sumT').innerHTML=[
-  ['추정 최대 HP',(+b.stats.hp?'':'<span class="off">추정 </span>')+fmt(r.hp)],
-  ['상한 밖 배수 · 유리 속성',' ×'+(1+r.susWar).toFixed(2)],
-  ['상한 밖 배수 · 추격 합계',' ×'+(1+r.susSupp).toFixed(2)],
-  ['대미지 UP 버프 (상시 / 한방)','+'+fmt(r.susDmg*100)+'% / +'+fmt(r.burstDmg*100)+'%'],
-  ['기초 · 공격 · 내구 · 지원 · 전용 · 특수',r.cnt.basic+' · '+r.cnt.atk+' · '+r.cnt.def+' · '+r.cnt.sup+' · '+r.cnt.uni+' · '+r.cnt.spc],
-  ['버려지는 스킬 레벨',r.waste?'<span class="warn">'+r.waste+'</span>':'0'],
-  ['마스터 공격 진 보너스',b.o.mAtk?'공격력 +'+10*Math.min(r.cnt.atk,5)+'%':'<span class="off">미체크</span>'],
-  ['방어 보너스',r.def?'+'+fmt(r.def*100)+'%':'<span class="off">0</span>']
- ].map(x=>'<tr><td>'+x[0]+'</td><td class="r">'+x[1]+'</td></tr>').join('');
- $('goalNote').textContent={sus:'평소 유지되는 효과 기준으로 가장 많이 오르는 교체예요.',burst:'링크 타임·오버드라이브처럼 버프가 다 켜진 순간 기준이에요.',bal:'상시딜 50%, 한방딜 20%, 생존 30%로 섞은 점수 기준이에요.',surv:'생존 70%, 상시딜 30%로 섞은 점수 기준이에요.'}[goal];
- const op=optimize(b,r);
- $('opt').innerHTML=op.length?op.map((x,j)=>{const fr=x.from?TT(x.from)[0]:'빈칸',to=TT(x.to)[0];return'<li><div><b>'+(x.i+1)+'번 칸 '+(x.f==='m'?'1번째':'2번째')+' 스킬 · '+fr+' → '+to+'</b><p>바꾸면 상시딜 '+f1(idx(x.r,'sus'))+' · 한방딜 '+f1(idx(x.r,'burst'))+' · 생존 '+f1(idx(x.r,'surv'))+'</p><button class="btn apply" data-ap="'+j+'">이대로 바꾸기</button></div><span class="g">'+GN[goal]+' +'+f1(x.d)+'%</span></li>'}).join(''):'<li><div><b>한 칸만 바꿔서 더 좋아지는 교체가 없어요</b><p>이 목표 기준으로는 지금 세팅이 최적에 가까워요. 다른 목표도 눌러 보세요.</p></div><span></span></li>';
- window.__op=op;
+ const capL=r.L('cap');const capTot=capCurve(capL)+(b.o.mBasic?20*Math.min(r.cnt.basic,5):0)+r.parts.reduce((a,p)=>a+p.v,0);
+ const novaOn=r.L('nova')>0&&r.hp<=200000;
+ const K=[['sus','상시딜 지수',ix.sus,'추천 세팅 대비 '+(ix.sus>=100?'+':'')+f1(ix.sus-100),f1],['burst','한방딜 지수',ix.burst,'링크 타임·오버드라이브',f1],['surv','생존 지수',ix.surv,'HP·부활·회복 진',f1],['cap','진·무기 상한',capTot,'대미지 상한 Lv '+capL+' / 65',v=>'+'+fmt(v)+'%'],['hp','추정 최대 HP',r.hp,r.L('nova')?(novaOn?'카타스트로피 노바 켜짐':'노바 꺼짐 · HP 20만 초과'):(+b.stats.hp?'입력값':'추정값'),fmt]];
+ if(!$('kpis').children.length)$('kpis').innerHTML=K.map(k=>'<div class="kpi" id="k_'+k[0]+'"><span class="l">'+k[1]+'</span><span class="v"></span><span class="n"></span></div>').join('');
+ K.forEach(k=>{const el=$('k_'+k[0]);el.classList.toggle('on',goal===k[0]||(goal==='bal'&&k[0]==='sus'));rollTo(el.querySelector('.v'),k[0],k[2],k[4]);const n=el.querySelector('.n');n.textContent=k[3];n.classList.toggle('warn',k[0]==='hp'&&r.L('nova')>0&&!novaOn)});
+ $('goalNote').textContent=GN[goal]+' 기준';
+ const op=optimize(b,r);window.__op=op;
+ $('opt').innerHTML=op.length?op.map((x,j)=>{const fr=x.from?TT(x.from)[0]:'빈칸',to=TT(x.to)[0];return'<li><div><b>'+(x.i+1)+'번 칸 '+(x.f==='m'?'1번째':'2번째')+' · '+esc(fr)+' → '+esc(to)+'</b><p>상시 '+f1(idx(x.r,'sus'))+' · 한방 '+f1(idx(x.r,'burst'))+' · 생존 '+f1(idx(x.r,'surv'))+'</p></div><span class="g">+'+f1(x.d)+'%</span><div class="act"><button class="btn s" data-ap="'+j+'">이대로 바꾸기</button></div></li>'}).join(''):'<li><div><b>한 칸만 바꿔서 나아지는 교체가 없어요</b><p>다른 목표도 눌러 보세요.</p></div><span></span></li>';
  const ad=advice(b,r);
- $('adv').innerHTML=ad.length?ad.map(x=>'<li><div><b'+(x.w?' class="warn"':'')+'>'+x.b+'</b><p>'+x.p+'</p></div><span class="g">'+x.g+'</span></li>').join(''):'<li><div><b>큰 구멍은 없어요</b><p>2번째 스킬을 다듬는 단계예요.</p></div><span></span></li>';
+ $('adv').innerHTML='<h3>놓치기 쉬운 것</h3>'+(ad.length?ad.slice(0,5).map(x=>'<p class="'+(x.w?'warn':'')+'">'+esc(x.b)+(x.g?' · '+esc(x.g):'')+'</p>').join(''):'<p>큰 구멍은 없어요.</p>');
+ const segs=[{n:'대미지 상한 진 Lv '+capL,v:capCurve(capL)},...(b.o.mBasic&&r.cnt.basic?[{n:'기초 진 '+Math.min(r.cnt.basic,5)+'개',v:20*Math.min(r.cnt.basic,5)}]:[]),...r.parts.map(p=>({n:p.n+(p.typ==='n'?' (기본 공격)':p.typ==='s'?' (어빌리티)':''),v:p.v}))].filter(x=>x.v>0).sort((x,y)=>y.v-x.v);
+ $('capSum').textContent='진·무기로 늘린 +'+fmt(capTot)+'%';
+ $('bar').innerHTML=segs.map((p,i)=>'<i class="'+(i===0?'k':'')+'" style="flex-grow:'+p.v+'" title="'+esc(p.n)+'"></i>').join('');
+ $('legend').innerHTML=segs.length?segs.slice(0,7).map(p=>'<div><span>'+esc(p.n)+'</span><b>+'+fmt(p.v)+'%</b></div>').join(''):'<div class="sub">아직 상한을 올리는 스킬이 없어요.</div>';
  const ord=k=>ORDER.indexOf(TT(k)[1]);
  $('lvT').innerHTML=r.rows.sort((x,y)=>ord(x.k)-ord(y.k)||y.l-x.l).map(x=>{const t=TT(x.k),mx=x.mx;let eff=t[3],j;
   if(x.k==='cap')eff='전체 상한 +'+capCurve(x.l)+'%';
-  if(!mx)j='—';else if(x.w>0)j='<span class="warn">'+x.w+' 낭비</span>';else if(x.l>=mx)j='최대';else j='<span class="off">'+(mx-x.l)+' 부족</span>';
-  if(mx&&x.l<mx&&x.k!=='cap')eff='≈ '+Math.round(x.l/mx*100)+'% 효과 · '+eff;
-  return'<tr><td>'+t[0]+'</td><td class="off">'+CAT[t[1]]+'</td><td class="r">'+x.l+' / '+(mx||'?')+'</td><td>'+eff+'</td><td class="r">'+j+'</td></tr>'}).join('')||'<tr><td colspan="5" class="off">진을 넣으면 여기에 합계가 나와요.</td></tr>';
+  if(!mx)j='—';else if(x.w>0)j='<span class="warn">'+x.w+' 낭비</span>';else if(x.l>=mx)j='최대';else j='<span class="sub">'+(mx-x.l)+' 부족</span>';
+  if(mx&&x.l<mx&&x.k!=='cap')eff='≈ '+Math.round(x.l/mx*100)+'% · '+eff;
+  return'<tr><td>'+esc(t[0])+'</td><td class="r">'+x.l+' / '+(mx||'?')+'</td><td class="sub">'+esc(eff)+'</td><td class="r">'+j+'</td></tr>'}).join('')||'<tr><td colspan="4" class="sub">진을 넣으면 합계가 나와요.</td></tr>';
  const ra=evalB(d.A),rb=evalB(d.B);
- const cr=(n,x,y,u,p)=>{const dd=p?(x?(y/x*100-100):0):y-x;return'<tr><td>'+n+'</td><td class="r">'+(p?f1(x):fmt(x))+u+'</td><td class="r">'+(p?f1(y):fmt(y))+u+'</td><td class="r">'+(dd>0?'+':'')+(p?f1(dd)+'%':fmt(dd)+u)+'</td></tr>'};
- $('cmpT').innerHTML=cr('상시딜 지수',idx(ra,'sus'),idx(rb,'sus'),'',1)+cr('한방딜 지수',idx(ra,'burst'),idx(rb,'burst'),'',1)+cr('생존 지수',idx(ra,'surv'),idx(rb,'surv'),'',1)+cr('추정 최대 HP',ra.hp,rb.hp,'')+cr('대미지 상한 진 레벨',ra.L('cap'),rb.L('cap'),'')+cr('추가 대미지 레벨',ra.L('supp'),rb.L('supp'),'')+cr('기초능력 진',ra.cnt.basic,rb.cnt.basic,'개')+cr('버려지는 레벨',ra.waste,rb.waste,'');
+ const cr=(n,x,y,p)=>{const dd=p?(x?(y/x*100-100):0):y-x;return'<tr><td>'+n+'</td><td class="r">'+(p?f1(x):fmt(x))+'</td><td class="r">'+(p?f1(y):fmt(y))+'</td><td class="r">'+(dd>0?'+':'')+(p?f1(dd)+'%':fmt(dd))+'</td></tr>'};
+ $('cmp').innerHTML=cr('상시딜',idx(ra,'sus'),idx(rb,'sus'),1)+cr('한방딜',idx(ra,'burst'),idx(rb,'burst'),1)+cr('생존',idx(ra,'surv'),idx(rb,'surv'),1)+cr('추정 HP',ra.hp,rb.hp)+cr('대미지 상한 Lv',ra.L('cap'),rb.L('cap'))+cr('기초능력 진',ra.cnt.basic,rb.cnt.basic);
  const mA=+d.mA,mB=+d.mB;
  if(mA&&mB){const act=mB/mA*100-100,pre=idx(rb,'sus')/idx(ra,'sus')*100-100,gap=act-pre;
-  $('calib').innerHTML='실측으로는 B가 A보다 <b>'+(act>0?'+':'')+f1(act)+'%</b>, 계산으로는 '+(pre>0?'+':'')+f1(pre)+'%예요. '+(Math.abs(gap)<3?'예측이 실측과 잘 맞아요. 이 캐릭터는 지수를 믿고 써도 돼요.':'차이가 '+f1(Math.abs(gap))+'%p라서 '+(gap>0?'계산이 B를 과소평가':'계산이 B를 과대평가')+'하고 있어요. 딜 비중 슬라이더나 공통 기본 상한을 조정해 맞춰 보세요.')}
- else $('calib').textContent='두 세팅을 같은 조건(같은 허수아비, 같은 시간, 같은 딜 사이클)으로 재서 넣어 주세요.';
+  $('calib').innerHTML='실측 B가 A보다 <b>'+(act>0?'+':'')+f1(act)+'%</b>, 계산은 '+(pre>0?'+':'')+f1(pre)+'%. '+(Math.abs(gap)<3?'예측이 잘 맞아요.':'차이 '+f1(Math.abs(gap))+'%p · 딜 비중이나 기본 상한을 조정해 보세요.')}
+ else $('calib').textContent='같은 허수아비·같은 시간으로 잰 딜을 넣으면 계산과 맞춰 봐요.';
  save();
 }
 let tm;const later=()=>{clearTimeout(tm);tm=setTimeout(render,120)};
+const setCh=k=>{ch=k;ensure();renderEditor();render()};
 document.addEventListener('change',e=>{const t=e.target,b=B(),d=ensure();
- if(t.id==='chSel'){ch=t.value;ensure();renderEditor();render();return}
+ if(t.id==='chSel'){setCh(t.value);return}
  if(t.dataset.i!==undefined){const s=b.slots[+t.dataset.i],f=t.dataset.f;s[f]=(f==='ml'||f==='sl')?Math.max(0,+t.value||0):t.value}
  else if(t.dataset.x!==undefined){const x=b.extras[+t.dataset.x],f=t.dataset.f;x[f]=f==='l'?Math.max(0,+t.value||0):t.value}
- else if(['hp','atk','crit','stun'].includes(t.id))b.stats[t.id]=t.value;
+ else if(t.id==='hp'||t.id==='atk')b.stats[t.id]=t.value;
  else if(t.id==='skill'||t.id==='base')b.o[t.id]=+t.value;
  else if(t.id==='mA'||t.id==='mB')d[t.id]=t.value;
  else if(t.type==='checkbox')b.o[t.id]=t.checked;
  else return;
  later()});
-document.addEventListener('input',e=>{const t=e.target;if(t.type==='number'||t.type==='range')t.dispatchEvent(new Event('change',{bubbles:true}))});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){const v=t.value.trim();document.querySelectorAll('#clist button').forEach(x=>x.hidden=!!v&&!x.textContent.includes(v));return}
+ if(t.type==='number'||t.type==='range')t.dispatchEvent(new Event('change',{bubbles:true}))});
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=ensure();
+ if(t.dataset.c){setCh(t.dataset.c);return}
  if(t.dataset.b){d.cur=t.dataset.b;renderEditor();render();return}
  if(t.dataset.g){goal=t.dataset.g;renderEditor();render();return}
- if(t.dataset.ap!==undefined){const x=window.__op[+t.dataset.ap];if(x){const s=B().slots[x.i];s[x.f]=x.to;if(x.f==='m'&&!s.ml)s.ml=15;if(x.f==='s'&&!s.sl)s.sl=15;if(x.r&&+B().stats.hp)B().stats.hp=Math.round(x.r.hp)}renderEditor();render();return}
+ if(t.dataset.close!==undefined){t.closest('dialog').close();return}
+ if(t.dataset.ap!==undefined){const x=window.__op[+t.dataset.ap];if(x){const s=B().slots[x.i];s[x.f]=x.to;if(x.f==='m'&&!s.ml)s.ml=15;if(x.f==='s'&&!s.sl)s.sl=15;if(+B().stats.hp)B().stats.hp=Math.round(x.r.hp)}renderEditor();render();return}
  if(t.dataset.del!==undefined){B().extras.splice(+t.dataset.del,1);renderEditor();render();return}
  const id=t.id;
+ if(id==='openHelp'){$('help').showModal();drawFig();return}
+ if(id==='openInstall'){$('install').showModal();return}
  if(id==='pre1'||id==='pre2')d[d.cur]=PRE[id==='pre1'?'p1':'p2']();
  else if(id==='clr')d[d.cur]=blank();
  else if(id==='copy'){const o=d.cur==='A'?'B':'A';d[o]=clone(B());t.textContent=(o==='A'?'내 세팅 A':'비교 세팅 B')+'에 복사했어요';setTimeout(()=>t.textContent='다른 세팅으로 복사',1600)}
  else if(id==='addX')B().extras.push({src:'무기',t:'',l:0});
  else return;
  renderEditor();render()});
+document.querySelectorAll('dialog').forEach(dl=>dl.addEventListener('click',e=>{if(e.target===dl)dl.close()}));
 $('chSel').innerHTML=CH_ORDER.map(k=>'<option value="'+k+'">'+C[k][0]+'</option>').join('');
-const hs=[150,210,240,180,260,120,230,200,250,170,220,190,160,240,205,185];
-const svg=$('capSvg');
-const drawFig=()=>{const Wd=Math.max(320,svg.clientWidth||900),n=Wd<600?8:hs.length,w=Wd/n;svg.setAttribute('viewBox','0 0 '+Wd+' 300');
+$('clist').innerHTML=CH_ORDER.map(k=>'<button data-c="'+k+'">'+C[k][0]+'</button>').join('');
+const hs=[110,150,175,130,190,90,165,145,180,120,160,140];
+function drawFig(){const svg=$('capSvg'),Wd=Math.max(320,svg.clientWidth||800),n=Wd<560?7:hs.length,w=Wd/n;svg.setAttribute('viewBox','0 0 '+Wd+' 220');
  $('ov').setAttribute('width',Wd);$('cl').setAttribute('x2',Wd);$('bl').setAttribute('x2',Wd);$('ct').setAttribute('x',Wd-4);
- $('bars').innerHTML=hs.slice(0,n).map((h,i)=>'<rect x="'+(i*w+w*.24)+'" y="'+(299-h)+'" width="'+(w*.52)+'" height="'+h+'" fill="var(--ink)" style="animation-delay:'+(i*0.04)+'s"/>').join('')};
-const figRO=new ResizeObserver(drawFig);figRO.observe(svg);
+ $('figBars').innerHTML=hs.slice(0,n).map((h,i)=>'<rect x="'+(i*w+w*.24)+'" y="'+(219-h)+'" width="'+(w*.52)+'" height="'+h+'" fill="#111318" style="animation-delay:'+(i*.04)+'s"/>').join('')}
 ensure();renderEditor();render();
 }
 </script>
