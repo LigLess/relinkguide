@@ -107,7 +107,7 @@ main{padding:16px}.r3{grid-template-columns:1fr}.kpis{grid-template-columns:repe
 @media(max-width:640px){.slots thead{display:none}.slots tr{display:grid;grid-template-columns:28px 1fr 56px;gap:4px 8px;padding:8px 0;border-bottom:1px solid var(--line)}.slots td{border:0;padding:0}.slots td.n{grid-row:span 3}.slots td.cat{grid-column:2}.kpi .v{font-size:26px}}
 /* ── 게임 테마: 하늘섬의 밤하늘 + 금장 ───────────────────────── */
 body{background:#0A1324}
-body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:url(assets/bg.jpg) center 20%/cover no-repeat;animation:kb 40s ease-in-out infinite alternate;transform-origin:50% 30%}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:url(assets/bg.jpg) center 20%/cover no-repeat;}
 body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(10,19,36,.18) 0%,rgba(10,19,36,.34) 40%,rgba(7,14,27,.62) 100%),radial-gradient(120% 80% at 50% 0%,transparent 40%,rgba(7,14,27,.55) 100%)}
 @keyframes kb{from{transform:scale(1)}to{transform:scale(1.06)}}
 .app{position:relative;z-index:1}
@@ -163,12 +163,12 @@ dialog::backdrop{background:rgba(3,7,14,.6);backdrop-filter:blur(3px)}
 :root{--glass:rgba(13,24,46,.52);--glass-hi:rgba(255,255,255,.16);--glass-edge:rgba(255,255,255,.18)}
 .panel,.kpi,.side,.seg,dialog{
  background:linear-gradient(155deg,rgba(255,255,255,.13) 0%,rgba(255,255,255,.04) 38%,rgba(255,255,255,.02) 62%,rgba(255,255,255,.07) 100%),var(--glass);
- -webkit-backdrop-filter:blur(26px) saturate(170%) brightness(.92);backdrop-filter:blur(26px) saturate(170%) brightness(.92);
+ -webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);
  border:1px solid var(--glass-edge);
  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 1px 0 0 rgba(255,255,255,.08),inset 0 -1px 0 rgba(0,0,0,.25),0 24px 50px -28px rgba(0,0,0,.75)}
 .side{border-radius:0;border-width:0 1px 0 0;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02)),rgba(8,15,30,.55)}
 .panel::after,.kpi::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
- background:radial-gradient(120% 60% at 15% -10%,rgba(255,255,255,.14),transparent 55%),radial-gradient(80% 40% at 100% 110%,rgba(217,179,108,.08),transparent 60%);mix-blend-mode:screen}
+ background:radial-gradient(120% 60% at 15% -10%,rgba(255,255,255,.14),transparent 55%),radial-gradient(80% 40% at 100% 110%,rgba(217,179,108,.06),transparent 60%)}
 .panel>*,.kpi>*{position:relative;z-index:1}
 .kpi.on{border-color:rgba(243,217,155,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 0 1px rgba(217,179,108,.35),0 0 30px -6px rgba(217,179,108,.5)}
 .seg{border-color:var(--glass-edge)}
@@ -177,7 +177,7 @@ dialog::backdrop{background:rgba(3,7,14,.6);backdrop-filter:blur(3px)}
 .slots input,.xt input,.crow input{color:var(--ink)}
 td{border-bottom-color:rgba(255,255,255,.09)}
 .ph span,.kpi .l,.kpi .n,.sub,.calib,.checks p,.tg small,.field label{color:#A9B5CB}
-.panel,.kpi{text-shadow:0 1px 1px rgba(0,0,0,.35)}
+
 /* ── 나란히 비교 ───────────────────────── */
 .cmpv[hidden],.r2[hidden]{display:none}
 .cgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
@@ -216,6 +216,12 @@ textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
 .mst input.memo{width:100%;text-align:left}
 .mst td:first-child{width:36%}.omt td:first-child{width:34px;color:#A9B5CB}
 .omt .u{color:#A9B5CB;font-size:12px;margin-left:4px}
+
+/* 성능: 무거운 효과 줄이기 */
+.panel,.kpi,.side{contain:layout paint}
+.panel::before,.kpi::before{opacity:.5}
+#opt.busy{opacity:.55;transition:opacity .2s}
+@media(max-width:900px){.panel,.kpi,.seg{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}}
 </style>
 </head>
 <body>
@@ -461,7 +467,7 @@ function levels(b){
  return{lv,base,cnt};
 }
 const hpMods=lv=>{let flat=0,pct=0;for(const k in lv){const m=TT(k)[4];if(m.flat)flat+=m.flat*ratio(k,lv[k]);if(m.hp)pct+=m.hp*ratio(k,lv[k])}return{flat,pct}};
-function evalB(b,coreHP){
+function evalB(b,coreHP,fast){
  const{lv,base,cnt}=levels(b),L=k=>lv[k]||0,o=b.o;
  const hm=hpMods(lv);hm.flat+=extraFlat(b);let hp;
  if(coreHP!=null)hp=(coreHP+hm.flat)*(1+hm.pct);else if(+b.stats.hp)hp=+b.stats.hp;else hp=(115000+hm.flat)*(1+hm.pct);
@@ -496,27 +502,36 @@ function evalB(b,coreHP){
  let def=(b.ms||[]).reduce((q,x)=>q+(x.t==='def'?(+x.v||0)/100*((x.r??100)/100):0),0);if(o.mDef)def+=.06*Math.min(cnt.def+cnt.sup,5);if(L('fate')&&o.fateQ)def+=.05*ratio('fate',L('fate'));
  let sv=0;for(const k in lv){const m=TT(k)[4];if(m.sv)sv+=m.sv*ratio(k,lv[k])}
  res.surv=hp/1000*(1+def)+sv;
+ if(fast)return Object.assign(res,{lv,cnt,L,hp,core,atk,parts,def});
  let waste=0;const rows=Object.keys(lv).filter(k=>lv[k]>0).map(k=>{const mx=TT(k)[2],wv=mx?Math.max(0,(base[k]||0)-mx):0;waste+=wv;return{k,l:lv[k],mx,w:wv}});
  return Object.assign(res,{lv,cnt,L,hp,core,atk,rows,waste,parts,def,b});
 }
 let refCache={};
 const ref=b=>{const key=ch+'|'+(b?JSON.stringify([b.ms||[],b.om||[]]):'');if(!refCache[key]){const p=PRE.p1();if(b){p.ms=b.ms||[];p.om=b.om||[]}refCache[key]=evalB(p)}return refCache[key]};
-const idx=(r,k)=>{const R=ref(DB[ch]&&DB[ch].A);return k==='surv'?r.surv/R.surv*100:r[k]/R[k]*100};
+let REV=0,refFast={k:null,v:null};
+const curRef=()=>{const kk=ch+'#'+REV;if(refFast.k!==kk){refFast={k:kk,v:ref(DB[ch]&&DB[ch].A)}}return refFast.v};
+const idx=(r,k)=>{const R=curRef();return k==='surv'?r.surv/R.surv*100:r[k]/R[k]*100};
 const W={sus:{sus:1},burst:{burst:1},bal:{sus:.5,burst:.2,surv:.3},surv:{surv:.7,sus:.3}};
 const GN={sus:'상시딜',burst:'한방딜',bal:'밸런스',surv:'생존'};
 const score=(r,g)=>{let s=0;for(const k in W[g])s+=W[g][k]*idx(r,k);return s};
 
-function optimize(b,r0){
+// 계산에 영향이 있는 스킬만 후보로 (효과 없는 스킬끼리 바꿔 보는 헛계산 제거)
+const BASE_CANDS=Object.keys(T).filter(k=>{const t=T[k],m=t[4];if(t[2]===0||m.wpn)return false;if(k==='stun'||k==='hp')return true;return !!(m.cap||m.supp||m.war||m.dmg||m.hp||m.flat||m.sv)});
+let optMemo={k:null,v:[]};
+function* optimizeGen(b,r0){
+ const mk=ch+goal+JSON.stringify(b)+'|'+JSON.stringify([DB[ch].A.ms,DB[ch].A.om]);if(optMemo.k===mk)return optMemo.v;
  const s0=score(r0,goal),core=r0.core,out=[];
- const cands=Object.keys(T).filter(k=>TT(k)[2]!==0&&!T[k][4].wpn).concat(C[ch][2].map(u=>'u:'+u[0]));
- const has=k=>b.slots.some(s=>s.m===k||s.s===k);
- b.slots.forEach((sl,i)=>{
+ const cands=BASE_CANDS.concat(C[ch][2].map(u=>'u:'+u[0]));
+ const used=new Set();b.slots.forEach(x=>{used.add(x.m);used.add(x.s)});
+ for(let i=0;i<b.slots.length;i++){const sl=b.slots[i];yield;
   for(const f of['m','s']){const cur=sl[f];if(f==='s'&&sl.m&&sl.m.startsWith('u:'))continue;
-   for(const c of cands){if(c===cur)continue;if(c.startsWith('u:')&&(f==='s'||has(c)))continue;
-    const nb=clone(b);nb.slots[i][f]=c;if(f==='m'&&!cur)nb.slots[i].ml=15;if(f==='s'&&!cur)nb.slots[i].sl=15;
-    const r=evalB(nb,core),d=score(r,goal)/s0*100-100;
-    if(d>0.05)out.push({i,f,from:cur,to:c,d,r})}}});
- const seen=new Set(),seenS=new Set();return out.sort((x,y)=>y.d-x.d).filter(x=>{const k=x.i+x.f;if(seen.has(x.to)||seenS.has(k))return false;seen.add(x.to);seenS.add(k);return true}).slice(0,6);
+   const lk=f==='m'?'ml':'sl',curL=sl[lk];
+   for(const c of cands){if(c===cur)continue;if(c.charCodeAt(0)===117&&c[1]===':'&&(f==='s'||used.has(c)))continue;
+    sl[f]=c;if(!cur)sl[lk]=15;
+    const r=evalB(b,core,true),d=score(r,goal)/s0*100-100;
+    sl[f]=cur;sl[lk]=curL;
+    if(d>0.05)out.push({i,f,from:cur,to:c,d,r:{hp:r.hp,sus:r.sus,burst:r.burst,surv:r.surv,b:null}})}}}
+ const seen=new Set(),seenS=new Set();const v=out.sort((x,y)=>y.d-x.d).filter(x=>{const k=x.i+x.f;if(seen.has(x.to)||seenS.has(k))return false;seen.add(x.to);seenS.add(k);return true}).slice(0,6);optMemo={k:mk,v};return v;
 }
 
 function advice(b,r){
@@ -564,6 +579,7 @@ const prev={};
 function rollTo(el,key,to,fmtFn){const from=prev[key]??to;prev[key]=to;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;if(reduce||from===to){el.textContent=fmtFn(to);return}
  const t0=performance.now();const step=t=>{const p=Math.min(1,(t-t0)/450),e=1-Math.pow(1-p,3);el.textContent=fmtFn(from+(to-from)*e);if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
 function render(){
+ REV++;
  const d=ensure(),b=B(),r=evalB(b);
  b.slots.forEach((s,i)=>{const el=$('cat'+i),t=TT(s.m);if(el){el.textContent=t?CAT[t[1]]:'';el.className='cat'+(t&&t[1]!=='basic'?' x':'')}});
  $('wN').textContent=100-(b.o.skill??50);$('wS').textContent=b.o.skill??50;
@@ -574,8 +590,8 @@ function render(){
  if(!$('kpis').children.length)$('kpis').innerHTML=K.map(k=>'<div class="kpi" id="k_'+k[0]+'"><span class="l">'+k[1]+'</span><span class="v"></span><span class="n"></span></div>').join('');
  K.forEach(k=>{const el=$('k_'+k[0]);el.classList.toggle('on',goal===k[0]||(goal==='bal'&&k[0]==='sus'));rollTo(el.querySelector('.v'),k[0],k[2],k[4]);const n=el.querySelector('.n');n.textContent=k[3];n.classList.toggle('warn',k[0]==='hp'&&r.L('nova')>0&&!novaOn)});
  $('goalNote').textContent=GN[goal]+' 기준';
- const op=optimize(b,r);window.__op=op;
- $('opt').innerHTML=op.length?op.map((x,j)=>{const fr=x.from?TT(x.from)[0]:'빈칸',to=TT(x.to)[0];return'<li><div><b>'+(x.i+1)+'번 칸 '+(x.f==='m'?'1번째':'2번째')+' · '+esc(fr)+' → '+esc(to)+'</b><p>상시 '+f1(idx(x.r,'sus'))+' · 한방 '+f1(idx(x.r,'burst'))+' · 생존 '+f1(idx(x.r,'surv'))+'</p></div><span class="g">+'+f1(x.d)+'%</span><div class="act"><button class="btn s" data-ap="'+j+'">이대로 바꾸기</button></div></li>'}).join(''):'<li><div><b>한 칸만 바꿔서 나아지는 교체가 없어요</b><p>다른 목표도 눌러 보세요.</p></div><span></span></li>';
+ if(d.view!=='cmp')scheduleOpt();
+ window.__drawOpt=op=>{window.__op=op;$('opt').innerHTML=op.length?op.map((x,j)=>{const fr=x.from?TT(x.from)[0]:'빈칸',to=TT(x.to)[0];return'<li><div><b>'+(x.i+1)+'번 칸 '+(x.f==='m'?'1번째':'2번째')+' · '+esc(fr)+' → '+esc(to)+'</b><p>상시 '+f1(idx(x.r,'sus'))+' · 한방 '+f1(idx(x.r,'burst'))+' · 생존 '+f1(idx(x.r,'surv'))+'</p></div><span class="g">+'+f1(x.d)+'%</span><div class="act"><button class="btn s" data-ap="'+j+'">이대로 바꾸기</button></div></li>'}).join(''):'<li><div><b>한 칸만 바꿔서 나아지는 교체가 없어요</b><p>다른 목표도 눌러 보세요.</p></div><span></span></li>'};
  const ad=advice(b,r);
  $('adv').innerHTML='<h3>놓치기 쉬운 것</h3>'+(ad.length?ad.slice(0,5).map(x=>'<p class="'+(x.w?'warn':'')+'">'+esc(x.b)+(x.g?' · '+esc(x.g):'')+'</p>').join(''):'<p>큰 구멍은 없어요.</p>');
  const segs=[{n:'대미지 상한 진 Lv '+capL,v:capCurve(capL)},...(b.o.mBasic&&r.cnt.basic?[{n:'기초 진 '+Math.min(r.cnt.basic,5)+'개',v:20*Math.min(r.cnt.basic,5)}]:[]),...r.parts.map(p=>({n:p.n+(p.typ==='n'?' (기본 공격)':p.typ==='s'?' (어빌리티)':''),v:p.v}))].filter(x=>x.v>0).sort((x,y)=>y.v-x.v);
@@ -596,7 +612,7 @@ function render(){
  if(mA&&mB){const act=mB/mA*100-100,pre=idx(rb,'sus')/idx(ra,'sus')*100-100,gap=act-pre;
   $('calib').innerHTML='실측으로는 해볼 세팅이 <b>'+(act>0?'+':'')+f1(act)+'%</b>, 계산은 '+(pre>0?'+':'')+f1(pre)+'%. '+(Math.abs(gap)<3?'예측이 잘 맞아요.':'차이 '+f1(Math.abs(gap))+'%p · 딜 비중이나 기본 상한을 조정해 보세요.')}
  else $('calib').textContent='같은 허수아비·같은 시간으로 잰 딜을 넣으면 계산과 맞춰 봐요.';
- save();
+ saveLater();
 }
 function renderCmp(d,ra,rb){
  const capT=(b,r)=>capCurve(r.L('cap'))+(b.o.mBasic?20*Math.min(r.cnt.basic,5):0)+r.parts.reduce((a,p)=>a+p.v,0);
@@ -608,6 +624,19 @@ function renderCmp(d,ra,rb){
  if(keep){const el=document.querySelector('[data-bk="'+keep[0]+'"][data-st="'+keep[1]+'"]');if(el){el.focus();try{el.setSelectionRange(keep[2],keep[2])}catch(e){}}}
  d.A.slots.forEach((a,i)=>{const b=d.B.slots[i],df=a.m!==b.m||a.s!==b.s||(+a.ml)!==(+b.ml)||(+a.sl)!==(+b.sl);const ea=$('crA'+i),eb=$('crB'+i);if(ea)ea.classList.toggle('d',df);if(eb)eb.classList.toggle('d',df)});
 }
+let optT=0;
+function scheduleOpt(){clearTimeout(optT);const d=ensure();const b=d[d.cur];
+ const mk=ch+goal+JSON.stringify(b)+'|'+JSON.stringify([d.A.ms,d.A.om]);
+ if(optMemo.k===mk){window.__drawOpt(optMemo.v);return}
+ $('opt').classList.add('busy');
+ const token=++optTok;
+ optT=setTimeout(()=>{const bb=clone(ensure()[ensure().cur]);const g=optimizeGen(bb,evalB(bb));
+  const step=()=>{if(token!==optTok)return;const t0=performance.now();let x;
+   do{x=g.next()}while(!x.done&&performance.now()-t0<12);
+   if(x.done){window.__drawOpt(x.value);$('opt').classList.remove('busy')}else setTimeout(step,0)};
+  step()},180)}
+let optTok=0;
+let saveT=0;const saveLater=()=>{clearTimeout(saveT);saveT=setTimeout(save,500)};
 let tm;const later=()=>{clearTimeout(tm);tm=setTimeout(render,120)};
 const setCh=k=>{ch=k;ensure();renderEditor();render()};
 document.addEventListener('change',e=>{const t=e.target,b=B(),d=ensure();
@@ -656,6 +685,7 @@ function drawFig(){const svg=$('capSvg'),Wd=Math.max(320,svg.clientWidth||800),n
  $('ov').setAttribute('width',Wd);$('cl').setAttribute('x2',Wd);$('bl').setAttribute('x2',Wd);$('ct').setAttribute('x',Wd-4);
  $('figBars').innerHTML=hs.slice(0,n).map((h,i)=>'<rect x="'+(i*w+w*.24)+'" y="'+(219-h)+'" width="'+(w*.52)+'" height="'+h+'" fill="#D9B36C" style="animation-delay:'+(i*.04)+'s"/>').join('')}
 ensure();renderEditor();render();
+addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 
 /* ── 세팅 공유 코드 ───────────────────── */
 const OK=['booster','fateQ','lowHP','mBasic','mAtk','mDef'],SRC=['무기','소환석','한돌','기타'];
