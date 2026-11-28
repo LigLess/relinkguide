@@ -9,15 +9,16 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="리링크 세팅">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@300;400;500;600&family=Cinzel:wght@500;600&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preload" as="image" href="assets/bg.jpg">
 <style>
 /* 피그마 「리링크 세팅 시뮬레이터 대시보드」 디자인 기준
    토큰: bg #F5F6F8 · panel #FFF · ink #111318 · sub #6B7280 · line #E6E8EC · mid #C9CDD3 · warn #B4472C
    레이아웃: 248px 사이드바 + 메인(패널 그리드), 반경 12, 패널 패딩 20/22 */
-:root{color-scheme:dark;--bg:#0A1324;--panel:rgba(16,28,52,.82);--ink:#F2E8D0;--sub:#8F9DB8;--line:rgba(196,206,230,.12);--mid:#34507F;--warn:#F08B6B;--gold:#D9B36C;--gold2:#F3D99B;--deep:#070E1B;--field:#0E1A31}
+:root{color-scheme:dark;--bg:#0A1324;--panel:rgba(14,25,47,.86);--ink:#F2E8D0;--sub:#8F9DB8;--line:rgba(196,206,230,.12);--mid:#34507F;--warn:#F08B6B;--gold:#D9B36C;--gold2:#F3D99B;--deep:#070E1B;--field:#0E1A31}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "IBM Plex Sans KR","Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 button,input,select{font:inherit;color:inherit}
 .app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
 /* sidebar */
@@ -105,18 +106,15 @@ dialog::backdrop{background:rgba(17,19,24,.35)}
 main{padding:16px}.r3{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.top .seg{width:100%;justify-content:space-between}.top .seg button{flex:1}}
 @media(max-width:640px){.slots thead{display:none}.slots tr{display:grid;grid-template-columns:28px 1fr 56px;gap:4px 8px;padding:8px 0;border-bottom:1px solid var(--line)}.slots td{border:0;padding:0}.slots td.n{grid-row:span 3}.slots td.cat{grid-column:2}.kpi .v{font-size:26px}}
 /* ── 게임 테마: 하늘섬의 밤하늘 + 금장 ───────────────────────── */
-body{background:radial-gradient(1200px 600px at 70% -10%,rgba(74,118,196,.35),transparent 60%),radial-gradient(900px 500px at 0% 100%,rgba(217,179,108,.08),transparent 60%),linear-gradient(180deg,#0B1830 0%,#0A1324 45%,#070E1B 100%);background-attachment:fixed}
-body::before{content:"";position:fixed;inset:-20% -10%;pointer-events:none;z-index:0;opacity:.5;
- background:radial-gradient(1.2px 1.2px at 12% 18%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 38% 8%,#fff6 50%,transparent 51%),radial-gradient(1.4px 1.4px at 66% 22%,#fff7 50%,transparent 51%),radial-gradient(1px 1px at 84% 12%,#fff5 50%,transparent 51%),radial-gradient(1.2px 1.2px at 92% 40%,#fff5 50%,transparent 51%),radial-gradient(1px 1px at 22% 46%,#fff4 50%,transparent 51%),radial-gradient(1px 1px at 55% 60%,#fff3 50%,transparent 51%);
- animation:twinkle 9s ease-in-out infinite alternate}
-body::after{content:"";position:fixed;left:-30%;right:-30%;bottom:-12%;height:45%;pointer-events:none;z-index:0;
- background:radial-gradient(40% 60% at 20% 80%,rgba(140,170,220,.10),transparent 70%),radial-gradient(35% 55% at 60% 90%,rgba(140,170,220,.08),transparent 70%),radial-gradient(30% 50% at 90% 85%,rgba(140,170,220,.07),transparent 70%);
- animation:drift 60s linear infinite alternate}
-@keyframes twinkle{from{opacity:.35}to{opacity:.65}}
-@keyframes drift{from{transform:translateX(-6%)}to{transform:translateX(6%)}}
+body{background:#0A1324}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:url(assets/bg.jpg) center 20%/cover no-repeat;animation:kb 40s ease-in-out infinite alternate;transform-origin:50% 30%}
+body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(10,19,36,.30) 0%,rgba(10,19,36,.52) 40%,rgba(7,14,27,.80) 100%),radial-gradient(120% 80% at 50% 0%,transparent 40%,rgba(7,14,27,.55) 100%)}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.06)}}
 .app{position:relative;z-index:1}
+.top p{color:#E8ECF5;text-shadow:0 1px 2px rgba(0,0,0,.9),0 0 12px rgba(7,14,27,.95)}
+.top h1{text-shadow:0 1px 2px rgba(0,0,0,.8),0 0 18px rgba(7,14,27,.9)!important}
 .side{background:linear-gradient(180deg,rgba(7,14,27,.92),rgba(10,19,36,.92));border-right:1px solid rgba(217,179,108,.22);backdrop-filter:blur(12px)}
-.brand b{font-family:"Noto Serif KR",serif;font-weight:700;font-size:16px;color:var(--gold2);letter-spacing:.01em}
+.brand b{font-weight:700;font-size:16px;color:var(--gold2);letter-spacing:.01em}
 .brand span{color:var(--sub)}
 .brand::after{content:"";display:block;height:1px;margin-top:12px;background:linear-gradient(90deg,var(--gold),transparent)}
 .search{background:var(--field);border:1px solid var(--line);color:var(--ink)}
@@ -127,15 +125,15 @@ body::after{content:"";position:fixed;left:-30%;right:-30%;bottom:-12%;height:45
 .clist button[aria-current=true]::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:2px;background:var(--gold);border-radius:2px;box-shadow:0 0 8px var(--gold)}
 .side .foot{border-top-color:rgba(217,179,108,.2)}
 .side .foot button:hover{background:rgba(217,179,108,.08);color:var(--gold2)}
-.top h1{font-family:"Noto Serif KR",serif;font-weight:700;color:var(--gold2);text-shadow:0 0 24px rgba(217,179,108,.25)}
+.top h1{font-weight:700;color:var(--gold2);text-shadow:0 0 24px rgba(217,179,108,.25)}
 .seg{background:rgba(7,14,27,.6);border-color:rgba(217,179,108,.25)}
 .seg button{color:var(--sub)}
 .seg button[aria-pressed=true]{background:linear-gradient(180deg,#F3D99B,#C99A4E);color:#1A1306;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 0 12px rgba(217,179,108,.25)}
 .panel,.kpi{background:var(--panel);border:1px solid rgba(217,179,108,.18);backdrop-filter:blur(10px);position:relative;box-shadow:0 20px 40px -30px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.04)}
 .panel::before,.kpi::before{content:"";position:absolute;inset:5px;border-radius:9px;pointer-events:none;
  background:linear-gradient(var(--gold),var(--gold)) top left/10px 1px,linear-gradient(var(--gold),var(--gold)) top left/1px 10px,linear-gradient(var(--gold),var(--gold)) top right/10px 1px,linear-gradient(var(--gold),var(--gold)) top right/1px 10px,linear-gradient(var(--gold),var(--gold)) bottom left/10px 1px,linear-gradient(var(--gold),var(--gold)) bottom left/1px 10px,linear-gradient(var(--gold),var(--gold)) bottom right/10px 1px,linear-gradient(var(--gold),var(--gold)) bottom right/1px 10px;background-repeat:no-repeat;opacity:.55}
-.ph h2{font-family:"Noto Serif KR",serif;font-weight:700;color:var(--gold2);letter-spacing:.01em}
-.kpi .v{font-family:Cinzel,"IBM Plex Sans KR",serif;font-weight:500;color:var(--ink)}
+.ph h2{font-weight:700;color:var(--gold2);letter-spacing:.01em}
+.kpi .v{font-weight:500;color:var(--ink)}
 .kpi.on{border-color:var(--gold);box-shadow:0 0 0 1px rgba(217,179,108,.35),0 0 28px -6px rgba(217,179,108,.45)}
 .kpi.on .v{color:var(--gold2);text-shadow:0 0 18px rgba(217,179,108,.35)}
 th{border-bottom-color:rgba(217,179,108,.45)}
@@ -148,8 +146,8 @@ option,optgroup{background:#0E1A31;color:#F2E8D0}
 .btn:hover{border-color:var(--gold);color:var(--gold2)}
 .btn.k{background:linear-gradient(180deg,#F3D99B,#C99A4E);border-color:#C99A4E;color:#1A1306;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
 .btn.t{background:none;border-color:transparent}
-.sugg .g{font-family:Cinzel,serif;color:var(--gold2)}
-.checks h3{font-family:"Noto Serif KR",serif;color:var(--gold2)}
+.sugg .g{color:var(--gold2)}
+.checks h3{color:var(--gold2)}
 .bar i{background:#34507F}.bar i.k{background:linear-gradient(90deg,#C99A4E,#F3D99B);box-shadow:0 0 10px rgba(217,179,108,.4)}
 .legend b{color:var(--gold2)}
 .field input[type=number]{color:var(--ink)}
@@ -157,7 +155,7 @@ option,optgroup{background:#0E1A31;color:#F2E8D0}
 .search:focus,select:focus,input:focus,button:focus-visible{outline-color:var(--gold)}
 dialog{background:linear-gradient(180deg,#13223F,#0B1529);color:var(--ink);border:1px solid rgba(217,179,108,.35)}
 dialog::backdrop{background:rgba(3,7,14,.6);backdrop-filter:blur(3px)}
-.dlg h2{font-family:"Noto Serif KR",serif;color:var(--gold2)}
+.dlg h2{color:var(--gold2)}
 .dlg li b{color:var(--gold2)}
 .mchar{background:var(--field)!important;border-color:rgba(217,179,108,.3)!important;color:var(--gold2)}
 </style>
